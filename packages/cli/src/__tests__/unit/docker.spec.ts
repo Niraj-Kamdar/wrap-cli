@@ -1,11 +1,13 @@
+import { describeDocker } from "../e2e/utils";
 import { polywrapCli } from "../e2e/utils";
 import { GetPathToCliTestFiles } from "@polywrap/test-cases";
 import path from "path";
 import { Commands } from "@polywrap/cli-js";
 
-describe("e2e tests for docker", () => {
+describeDocker("e2e tests for docker", () => {
   beforeAll(async () => {
     await Commands.infra("down", {
+      docker: true,
       modules: ["eth-ens-ipfs"]
     }, {
       cwd: path.join(GetPathToCliTestFiles(), "build-cmd/wasm/assemblyscript/001-sanity"),
@@ -16,6 +18,7 @@ describe("e2e tests for docker", () => {
 
   afterAll(async () => {
     await Commands.infra("down", {
+      docker: true,
       modules: ["eth-ens-ipfs"]
     }, {
       cwd: path.join(GetPathToCliTestFiles(), "build-cmd/wasm/assemblyscript/001-sanity"),
@@ -29,6 +32,7 @@ describe("e2e tests for docker", () => {
     for (let i = 0; i < 3; i++) {
       promises.push(Commands.build({
         strategy: "image",
+        docker: true,
         verbose: true,
       }, {
         cwd: path.join(GetPathToCliTestFiles(), "build-cmd/wasm/assemblyscript/001-sanity"),

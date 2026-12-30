@@ -1,58 +1,53 @@
+#!/bin/sh
+# Native Go build. Args: <module dir> <output dir>
+# Run from the project's manifest directory.
+set -e
+
+OUTPUT_DIR="$2"
+
+missing=""
+for tool in go tinygo wasm2wat wasm-snip wasm-opt; do
+  command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+done
+if [ -n "$missing" ]; then
+  echo "Missing tools for a native build:$missing" >&2
+  exit 1
+fi
+
 # Ensure all go mod deps are correct
 go mod tidy
 
-# Reset our build-staging directory
-rm -rf ./build-staging
-mkdir ./build-staging
+STAGING="$(mktemp -d)"
+trap 'rm -rf "$STAGING"' EXIT
 
-# Build the module with tinygo
-tinygo build -o ./build-staging/module.wasm -target ./.polywrap/wasm/build/strategy-used/wasm-target.json ./module/wrap/main/main.go
+tinygo build -o "$STAGING/module.wasm" \
+  -target ./.polywrap/wasm/build/strategy-used/wasm-target.json \
+  ./module/wrap/main/main.go
 
-# Extract the names of all "extra" exports from the wasm module
+# Remove all exports except the ones used by wraps and asyncify
+wasm2wat "$STAGING/module.wasm" > "$STAGING/module.wat"
 EXTRA_EXPORTS=$(
-  # 1. convert to wasm text
-  wasm2wat ./build-staging/module.wasm |
-  # 2. extract all exports
-  grep -oP '(?<=export ")[^"]+' |
-  # 3. keep all necessary exports (wrap & asyncify)
+  sed -n 's/.*(export "\([^"]*\)".*/\1/p' "$STAGING/module.wat" |
   grep -vE '_wrap_invoke|asyncify_start_unwind|asyncify_stop_unwind|asyncify_start_rewind|asyncify_stop_rewind|asyncify_get_state' |
-  # 4. convert remaining string into single-line seperated by spaces
   tr '\n' ' '
 )
-
-if [ -z "$EXTRA_EXPORTS" ]
-then
-  echo "No extra exports to remove"
-  cp ./build-staging/module.wasm ./build-staging/module_exports.wasm
+if [ -z "$EXTRA_EXPORTS" ]; then
+  cp "$STAGING/module.wasm" "$STAGING/exports.wasm"
 else
-  echo "Removing extra exports: $EXTRA_EXPORTS"
-  # Remove these extra exports from the wasm module via wasm-snip
-  wasm-snip ./build-staging/module.wasm -o ./build-staging/module_exports.wasm $EXTRA_EXPORTS
+  wasm-snip "$STAGING/module.wasm" -o "$STAGING/exports.wasm" $EXTRA_EXPORTS
 fi
 
-# Extract the unsupported wasi imports, and forcefully remove them.
-# This ideally would not be necessary, but it is for go-based wraps.
+# Remove the unsupported WASI imports that Go adds
+wasm2wat "$STAGING/exports.wasm" > "$STAGING/exports.wat"
 EXTRA_IMPORTS=$(
-  # 1. convert to wasm text
-  wasm2wat ./build-staging/module_exports.wasm |
-  # 2. extract all wasi imports
-  grep -oP '(?<=wasi_snapshot_preview1" ")[^"]+' |
-  # 3. convert string into single-line seperated by spaces
+  sed -n 's/.*(import "wasi_snapshot_preview1" "\([^"]*\)".*/\1/p' "$STAGING/exports.wat" |
   tr '\n' ' '
 )
-
-if [ -z "$EXTRA_IMPORTS" ]
-then
-  echo "No extra imports to remove"
-  cp ./build-staging/module_exports.wasm ./build-staging/module_exports_imports.wasm
+if [ -z "$EXTRA_IMPORTS" ]; then
+  cp "$STAGING/exports.wasm" "$STAGING/imports.wasm"
 else
-  echo "Removing extra imports: $EXTRA_IMPORTS"
-  # Remove these extra imports from the wasm module via wasm-snip
-  wasm-snip ./build-staging/module_exports.wasm -o ./build-staging/module_exports_imports.wasm -p $EXTRA_IMPORTS
+  wasm-snip "$STAGING/exports.wasm" -o "$STAGING/imports.wasm" -p $EXTRA_IMPORTS
 fi
 
-# Optimize the module now that exports & imports are removed
-wasm-opt ./build-staging/module_exports_imports.wasm -Oz --converge -o ./build-staging/module_exports_imports_opt.wasm
-
-# Copy the result to the build folder
-cp ./build-staging/module_exports_imports_opt.wasm ./build/wrap.wasm
+mkdir -p "$OUTPUT_DIR"
+wasm-opt "$STAGING/imports.wasm" -Oz --converge -o "$OUTPUT_DIR/wrap.wasm"

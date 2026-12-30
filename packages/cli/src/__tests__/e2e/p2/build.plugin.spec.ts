@@ -1,3 +1,4 @@
+import { importsOverEns } from "../utils";
 import { GetPathToCliTestFiles } from "@polywrap/test-cases";
 import { Commands } from "@polywrap/cli-js";
 import path from "path";
@@ -32,7 +33,7 @@ describe("e2e tests for build command - plugin project", () => {
         }
       }
 
-      test(testCaseName, async () => {
+      (importsOverEns(testCaseDir) ? test.skip : test)(testCaseName, async () => {
         const { exitCode: code, stdout: output, stderr: error } = await Commands.build({
           ...args,
         }, {

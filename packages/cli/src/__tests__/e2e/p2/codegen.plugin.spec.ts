@@ -1,3 +1,4 @@
+import { importsOverEns } from "../utils";
 import { testCliOutput } from "../helpers/testCliOutput";
 import { testCodegenOutput } from "../helpers/testCodegenOutput";
 import { CodegenCommandOptions } from "../../../commands";
@@ -28,7 +29,7 @@ describe("e2e tests for codegen command - plugin project", () => {
       const testCaseName = testCases[i];
       const testCaseDir = getTestCaseDir(i);
 
-      test(testCaseName, async () => {
+      (importsOverEns(testCaseDir) ? test.skip : test)(testCaseName, async () => {
         // Default codegen dir
         let codegenDir: string | undefined;
 

@@ -31,7 +31,6 @@ export const supportedLangs = {
     "assemblyscript",
     "rust",
     "golang",
-    "typescript",
     "interface",
   ] as const,
   app: ["typescript", "python", "rust", "android", "ios"] as const,
@@ -47,6 +46,7 @@ type SupportedLangs =
 
 export interface CreateCommandOptions extends BaseCommandOptions {
   outputDir: string | false;
+  internet: boolean;
 }
 
 export const create: Command = {
@@ -81,6 +81,7 @@ export const create: Command = {
         async (language, name, options: Partial<CreateCommandOptions>) => {
           await run("wasm", language, name, {
             outputDir: options.outputDir || false,
+            internet: false,
             verbose: options.verbose || false,
             quiet: options.quiet || false,
             logFile: parseLogFileOption(options.logFile),
@@ -113,6 +114,7 @@ export const create: Command = {
         async (language, name, options: Partial<CreateCommandOptions>) => {
           await run("app", language, name, {
             outputDir: options.outputDir || false,
+            internet: false,
             verbose: options.verbose || false,
             quiet: options.quiet || false,
             logFile: parseLogFileOption(options.logFile),
@@ -145,6 +147,7 @@ export const create: Command = {
         async (language, name, options: Partial<CreateCommandOptions>) => {
           await run("plugin", language, name, {
             outputDir: options.outputDir || false,
+            internet: false,
             verbose: options.verbose || false,
             quiet: options.quiet || false,
             logFile: parseLogFileOption(options.logFile),
@@ -165,6 +168,7 @@ export const create: Command = {
         `-o, --output-dir <${pathStr}>`,
         `${intlMsg.commands_create_options_o()}`
       )
+      .option(`--internet`, `${intlMsg.commands_create_options_internet()}`)
       .option("-v, --verbose", intlMsg.commands_common_options_verbose())
       .option("-q, --quiet", intlMsg.commands_common_options_quiet())
       .option(
@@ -173,6 +177,7 @@ export const create: Command = {
       )
       .action(async (url, name, options: Partial<CreateCommandOptions>) => {
         await run("template", url, name, {
+          internet: options.internet || false,
           outputDir: options.outputDir || false,
           verbose: options.verbose || false,
           quiet: options.quiet || false,
@@ -203,6 +208,11 @@ async function run(
   }
 
   const projectDir = path.resolve(outputDir ? `${outputDir}/${name}` : name);
+
+  if (command === "template" && !options.internet) {
+    logger.error(intlMsg.commands_create_error_internetRequired());
+    process.exit(1);
+  }
 
   // check if project already exists
   if (!fse.existsSync(projectDir)) {

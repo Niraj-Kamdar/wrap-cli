@@ -1,3 +1,4 @@
+import { PolywrapClient } from "@polywrap/client-js";
 /* eslint-disable @typescript-eslint/no-var-requires */
 /* eslint-disable @typescript-eslint/naming-convention */
 
@@ -175,7 +176,8 @@ export class PolywrapProject extends Project<PolywrapManifest> {
     abi: WrapAbi,
     generationSubPath?: string,
     bindgenUri?: string,
-    bindConfig?: Record<string, unknown>
+    bindConfig?: Record<string, unknown>,
+    client?: PolywrapClient
   ): Promise<BindOutput> {
     const codegenDirectory =
       await this.getGenerationDirectory(generationSubPath);
@@ -196,6 +198,7 @@ export class PolywrapProject extends Project<PolywrapManifest> {
         abi,
       },
       outputDirAbs: codegenDirectory,
+      client,
       config: bindConfig,
     };
 

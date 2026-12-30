@@ -1,3 +1,4 @@
+import { describeDocker } from "./utils";
 import { polywrapCli } from "./utils";
 import { Commands } from "@polywrap/cli-js";
 import { GetPathToCliTestFiles } from "@polywrap/test-cases";
@@ -16,10 +17,11 @@ describe("e2e tests for build command", () => {
   const getTestCaseDir = (index: number) =>
     path.join(testCaseRoot, testCases[index]);
 
-  describe("Image strategy", () => {
+  describeDocker("Image strategy", () => {
     it("Builds for rust", async () => {
       const { exitCode: code, stdout: output } = await Commands.build({
         strategy: "image",
+        docker: true,
         verbose: true
       }, {
         cwd: getTestCaseDir(0),
@@ -52,10 +54,11 @@ describe("e2e tests for build command", () => {
     });
   })
 
-  describe("VM strategy", () => {
+  describeDocker("VM strategy", () => {
     it("Builds for rust", async () => {
       const { exitCode: code, stdout: output } = await Commands.build({
         strategy: "vm",
+        docker: true,
         verbose: true
       }, {
         cwd: getTestCaseDir(0),

@@ -1,3 +1,4 @@
+import { itInternet } from "../utils";
 import { clearStyle, polywrapCli } from "../utils";
 
 import { GetPathToCliTestFiles } from "@polywrap/test-cases";
@@ -16,18 +17,19 @@ Options:
                                      (default: polywrap.yaml | polywrap.yml)
   -g, --codegen-dir <path>           Output directory for the generated code
                                      (default: ./src/wrap)
-  -b, --bindgen <URI>                Uri for custom bindgen wrap (must
-                                     implement wrap-abi-bindgen interface; see
+  -b, --bindgen <URI>                Uri for custom bindgen wrap (must implement
+                                     wrap-abi-bindgen interface; see
                                      https://github.com/polywrap/wrap-abi-bindgen)
   -e, --embed                        Locally embed Wasm wraps
   -s, --script <path>                Path to a custom generation script
                                      (JavaScript | TypeScript)
   -c, --client-config <config-path>  Add custom configuration to the
                                      PolywrapClient
-  --wrapper-envs <envs-path>         Path to a JSON file containing wrapper
-                                     envs
+  --wrapper-envs <envs-path>         Path to a JSON file containing wrapper envs
   -w, --watch                        Automatically execute command when changes
                                      are made (default: false)
+  --internet                         Allow resolving URIs over the internet
+                                     (GitHub, HTTP, public IPFS)
   -v, --verbose                      Verbose output (default: false)
   -q, --quiet                        Suppress output (default: false)
   -l, --log-file [path]              Log file to save console output to
@@ -193,10 +195,11 @@ describe("e2e tests for codegen command", () => {
     rimrafSync(`${getTestCaseDir(1)}/types`);
   });
 
-  it("Should successfully generate types with custom bindgen wrap", async () => {
+  itInternet("Should successfully generate types with custom bindgen wrap", async () => {
     rimrafSync(`${getTestCaseDir(0)}/types`);
 
     const { exitCode: code, stdout: output, stderr: error } = await Commands.codegen({
+      internet: true,
       bindgen: "https://github.com/polywrap/wrap-abi-bindgen/tree/wrap-0.1/implementations/wrap-rust"
     }, {
       cwd: getTestCaseDir(0),

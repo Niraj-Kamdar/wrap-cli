@@ -4,3 +4,6 @@ project:
   type: app/python
 source:
   schema: ./polywrap.graphql
+  import_abis:
+    - uri: wrapscan.io/polywrap/ethers-utils@1
+      abi: ./abis/ethers-utils.graphql

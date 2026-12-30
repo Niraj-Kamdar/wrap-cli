@@ -1,6 +1,11 @@
-format: 0.3.0
+format: 0.4.0
 project:
   name: Sample
   type: app/rust
 source:
   schema: ./polywrap.graphql
+  import_abis:
+    - uri: wrapscan.io/polywrap/ipfs-http-client@1.0
+      abi: ./abis/ipfs-http-client.graphql
+    - uri: wrapscan.io/polywrap/http@1.0
+      abi: ./abis/http.graphql

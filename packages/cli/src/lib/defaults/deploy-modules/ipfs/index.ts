@@ -5,7 +5,7 @@ import { readDirContents } from "./utils";
 import { Uri } from "@polywrap/core-js";
 import { PolywrapClient } from "@polywrap/client-js";
 import * as Sys from "@polywrap/sys-config-bundle-js";
-import { PolywrapClientConfigBuilder } from "@polywrap/client-config-builder-js";
+import { getDefaultClientConfigBuilder } from "../../../option-parsers/default-client-config";
 
 const isValidUri = (uri: Uri) =>
   uri.authority === "fs" || uri.authority === "file";
@@ -33,9 +33,7 @@ class IPFSDeployer implements DeployModule {
       timeout: 10000,
     };
 
-    const clientConfig = new PolywrapClientConfigBuilder()
-      .addDefaults()
-      .build();
+    const clientConfig = getDefaultClientConfigBuilder().build();
     const client: PolywrapClient = new PolywrapClient(clientConfig);
 
     const result = await client.invoke<AddResult[]>({

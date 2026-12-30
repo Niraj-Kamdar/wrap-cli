@@ -1,3 +1,4 @@
+import { PolywrapClient } from "@polywrap/client-js";
 import { Project, ProjectConfig } from ".";
 import {
   AppManifestLanguage,
@@ -124,7 +125,8 @@ export class AppProject extends Project<AppManifest> {
     abi: WrapAbi,
     generationSubPath?: string,
     bindgenUri?: string,
-    bindConfig?: Record<string, unknown>
+    bindConfig?: Record<string, unknown>,
+    client?: PolywrapClient
   ): Promise<BindOutput> {
     const bindLanguage = appManifestLanguageToBindLanguage(
       await this.getManifestLanguage()
@@ -140,6 +142,7 @@ export class AppProject extends Project<AppManifest> {
         abi,
       },
       outputDirAbs: await this.getGenerationDirectory(codegenDir),
+      client,
       config: bindConfig,
     };
     return bindSchema(options, bindgenUri);

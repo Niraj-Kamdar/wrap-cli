@@ -1,6 +1,7 @@
 import {Status, ValidationResult, WorkflowOutput} from "../../lib";
 import os from "os";
 import path from "path";
+import fs from "fs";
 
 export const clearStyle = (styled: string) => {
   return styled.replace(
@@ -104,3 +105,20 @@ const getCli = (): string => {
 }
 
 export const polywrapCli = getCli();
+
+// Tests which need a Docker daemon or the internet only run when asked for:
+// TEST_DOCKER=1 and TEST_INTERNET=1
+export const itDocker = process.env.TEST_DOCKER ? it : it.skip;
+export const describeDocker = process.env.TEST_DOCKER ? describe : describe.skip;
+export const itInternet = process.env.TEST_INTERNET ? it : it.skip;
+export const describeInternet = process.env.TEST_INTERNET
+  ? describe
+  : describe.skip;
+
+// ENS resolution isn't supported for now, so cases which import over ENS are
+// skipped
+export const importsOverEns = (testCaseDir: string): boolean =>
+  ["schema.graphql", "polywrap.graphql", "src/schema.graphql"]
+    .map((file) => path.join(testCaseDir, file))
+    .filter((file) => fs.existsSync(file))
+    .some((file) => /"(wrap:\/\/)?ens\//.test(fs.readFileSync(file, "utf-8")));

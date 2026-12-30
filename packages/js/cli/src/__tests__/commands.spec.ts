@@ -15,6 +15,8 @@ import path from "path";
 jest.setTimeout(300_000);
 
 type CommandTestCase<TOptions> = CliConfig & {
+  // Needs Docker or the internet, which were not asked for
+  skip?: boolean;
   options?: Partial<TOptions>;
   before?: (test: CommandTestCase<TOptions>) => Promise<void> | void;
   after: (
@@ -52,7 +54,8 @@ const clearDir = (dir: string) => {
 
 const testData: CommandTestCaseData<CommandTypings> = {
   build: [{
-    options: { strategy: "vm" },
+    skip: !process.env.TEST_DOCKER,
+    options: { strategy: "vm", docker: true },
     cwd: path.join(GetPathToCliTestFiles(), "build-cmd/wasm/assemblyscript/001-sanity"),
     before: async (test) => {
       // clear build dir
@@ -130,6 +133,8 @@ const testData: CommandTestCaseData<CommandTypings> = {
       }
     }],
     template: [{
+      skip: !process.env.TEST_INTERNET,
+      options: { internet: true },
       cwd: fs.mkdtempSync(path.join(os.tmpdir(), "cli-js-create-test")),
       arguments: ["https://github.com/polywrap/logging.git", "test-template"],
       after: (test, stdout, stderr, exitCode) => {
@@ -144,14 +149,15 @@ const testData: CommandTestCaseData<CommandTypings> = {
     }],
   },
   deploy: [{
+    skip: !process.env.TEST_DOCKER,
     cwd: path.join(GetPathToCliTestFiles(), "deploy/001-sanity"),
     env: {
       PATH: process.env.PATH || "",
       IPFS_GATEWAY_URI: ETH_ENS_IPFS_MODULE_CONSTANTS.ipfsProvider,
     },
     before: async () => {
-      await Commands.infra("down", { modules: ["eth-ens-ipfs"]});
-      await Commands.infra("up", { modules: ["eth-ens-ipfs"]});
+      await Commands.infra("down", { docker: true, modules: ["eth-ens-ipfs"]});
+      await Commands.infra("up", { docker: true, modules: ["eth-ens-ipfs"]});
 
       // Wait a little longer just in case
       await new Promise((resolve) => setTimeout(resolve, 15000));
@@ -160,10 +166,12 @@ const testData: CommandTestCaseData<CommandTypings> = {
       expect(stdout).toContain(
         "Successfully executed"
       );
-      await Commands.infra("down", { modules: ["eth-ens-ipfs"]});
+      await Commands.infra("down", { docker: true, modules: ["eth-ens-ipfs"]});
     }
   }],
   infra: [{
+    skip: !process.env.TEST_DOCKER,
+    options: { docker: true },
     cwd: path.join(GetPathToCliTestFiles(), "infra/001-sanity"),
     env: {
       PATH: process.env.PATH || "",
@@ -266,7 +274,7 @@ describe("Commands", () => {
       for (let i = 0; i < tests.length; ++i) {
         let test = tests[i];
 
-        it(`test #${i}`, async () => {
+        (test.skip ? it.skip : it)(`test #${i}`, async () => {
           let result: {
             exitCode: number;
             stdout: string;

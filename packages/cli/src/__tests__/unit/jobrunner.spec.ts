@@ -1,7 +1,7 @@
+import { getDefaultClientConfigBuilder } from "../../lib/option-parsers/default-client-config";
 import path from "path";
 import { GetPathToTestWrappers } from "@polywrap/test-cases";
 import {
-  PolywrapClientConfigBuilder,
   ClientConfigBuilder,
 } from "@polywrap/client-config-builder-js";
 import { testCases } from "./jobrunner-test-cases";
@@ -13,7 +13,7 @@ describe("workflow JobRunner", () => {
   let configBuilder: ClientConfigBuilder;
 
   beforeAll(async () => {
-    configBuilder = new PolywrapClientConfigBuilder();
+    configBuilder = getDefaultClientConfigBuilder();
     const subinvokeUri = `fs/${path.join(
       GetPathToTestWrappers(),
       "subinvoke",
@@ -32,8 +32,8 @@ describe("workflow JobRunner", () => {
 
     configBuilder
       .setRedirect("ens/imported-invoke.eth", invokeUri)
-      .setRedirect("ens/imported-subinvoke.eth", subinvokeUri);
-    configBuilder.addDefaults();
+      .setRedirect("ens/imported-subinvoke.eth", subinvokeUri)
+      .setRedirect("authority/imported-subinvoke", subinvokeUri);
   });
 
   for (const testCase of testCases) {

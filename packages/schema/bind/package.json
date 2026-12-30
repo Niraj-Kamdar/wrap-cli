@@ -9,7 +9,8 @@
   },
   "main": "build/index.js",
   "files": [
-    "build"
+    "build",
+    "embeds"
   ],
   "scripts": {
     "build": "rimraf ./build && tsc --project tsconfig.build.json && yarn copy:templates",
@@ -23,7 +24,8 @@
     "@polywrap/os-js": "0.12.2",
     "@polywrap/schema-parse": "0.12.2",
     "@polywrap/wrap-manifest-types-js": "~0.12.2",
-    "mustache": "4.2.0"
+    "mustache": "4.2.0",
+    "@polywrap/wasm-js": "0.12.2"
   },
   "devDependencies": {
     "@polywrap/test-cases": "0.12.2",

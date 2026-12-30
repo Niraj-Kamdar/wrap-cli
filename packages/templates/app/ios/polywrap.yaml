@@ -4,3 +4,12 @@ project:
   type: app/swift
 source:
   schema: ./polywrap.graphql
+  import_abis:
+    - uri: wrapscan.io/polywrap/logger@1.0
+      abi: ./abis/logger.graphql
+    - uri: wrapscan.io/polywrap/ethers@1.1
+      abi: ./abis/ethers.graphql
+    - uri: wrapscan.io/polywrap/ethereum-wallet@1.0
+      abi: ./abis/ethereum-wallet.graphql
+    - uri: wrapscan.io/polywrap/ethers-utils@1.0.1
+      abi: ./abis/ethers-utils.graphql

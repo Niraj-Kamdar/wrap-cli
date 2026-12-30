@@ -1,3 +1,4 @@
+import { importsOverEns } from "../utils";
 import { polywrapCli } from "../utils";
 import { testCliOutput } from "../helpers/testCliOutput";
 import { testCodegenOutput } from "../helpers/testCodegenOutput";
@@ -31,7 +32,7 @@ describe("e2e tests for codegen command - app project", () => {
         }
       }
 
-      test(testCaseName, async () => {
+      (importsOverEns(testCaseDir) ? test.skip : test)(testCaseName, async () => {
         const { exitCode: code, stdout: output, stderr: error } = await Commands.codegen(args, {
           cwd: testCaseDir,
           cli: polywrapCli,

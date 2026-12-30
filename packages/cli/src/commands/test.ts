@@ -31,6 +31,7 @@ export interface TestCommandOptions extends BaseCommandOptions {
   jobs: string[] | false;
   validationScript: string | false;
   outputFile: string | false;
+  internet: boolean;
 }
 
 const defaultManifestStr = defaultWorkflowManifestFiles.join(" | ");
@@ -64,6 +65,7 @@ export const test: Command = {
         `-j, --jobs <${intlMsg.commands_test_options_jobIds()}...>`,
         intlMsg.commands_test_options_jobs()
       )
+      .option(`--internet`, `${intlMsg.commands_common_options_internet()}`)
       .option("-v, --verbose", intlMsg.commands_common_options_verbose())
       .option("-q, --quiet", intlMsg.commands_common_options_quiet())
       .option(
@@ -83,7 +85,8 @@ export const test: Command = {
             : false,
           jobs: options.jobs || false,
           validationScript: options.validationScript || false,
-          verbose: options.verbose || false,
+          internet: options.internet || false,
+            verbose: options.verbose || false,
           quiet: options.quiet || false,
           logFile: parseLogFileOption(options.logFile),
         });
@@ -98,6 +101,7 @@ const _run = async (options: Required<TestCommandOptions>) => {
     wrapperEnvs,
     outputFile,
     jobs,
+    internet,
     verbose,
     quiet,
     logFile,
@@ -105,7 +109,10 @@ const _run = async (options: Required<TestCommandOptions>) => {
   const logger = createLogger({ verbose, quiet, logFile });
 
   const envs = await parseWrapperEnvsOption(wrapperEnvs);
-  const configBuilder = await parseClientConfigOption(clientConfig);
+  const configBuilder = await parseClientConfigOption(
+    clientConfig,
+    internet
+  );
 
   if (envs) {
     configBuilder.addEnvs(envs);

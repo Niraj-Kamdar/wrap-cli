@@ -103,19 +103,19 @@ describe("Logging unit tests", () => {
       const logSpy = jest.spyOn(mockLog, "log");
 
       logger.info(testMessage);
-      expect(logSpy).lastCalledWith(testMessage, LogLevel.INFO);
+      expect(logSpy).toHaveBeenLastCalledWith(testMessage, LogLevel.INFO);
       logSpy.mockClear();
 
       logger.debug(testMessage);
-      expect(logSpy).lastCalledWith(testMessage, LogLevel.DEBUG);
+      expect(logSpy).toHaveBeenLastCalledWith(testMessage, LogLevel.DEBUG);
       logSpy.mockClear();
 
       logger.warn(testMessage);
-      expect(logSpy).lastCalledWith(testMessage, LogLevel.WARN);
+      expect(logSpy).toHaveBeenLastCalledWith(testMessage, LogLevel.WARN);
       logSpy.mockClear();
 
       logger.error(testMessage);
-      expect(logSpy).lastCalledWith(testMessage, LogLevel.ERROR);
+      expect(logSpy).toHaveBeenLastCalledWith(testMessage, LogLevel.ERROR);
       logSpy.mockClear();
     });
   });

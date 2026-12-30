@@ -10,7 +10,8 @@
   "files": [
     "build",
     "bin",
-    "lang"
+    "lang",
+    "embeds"
   ],
   "bin": {
     "polywrap": "bin/polywrap"
@@ -59,6 +60,7 @@
     "@polywrap/schema-compose": "0.12.2",
     "@polywrap/schema-parse": "0.12.2",
     "@polywrap/sys-config-bundle-js": "~0.12.2",
+    "@polywrap/templates": "0.12.2",
     "@polywrap/uri-resolver-extensions-js": "~0.12.2",
     "@polywrap/uri-resolvers-js": "~0.12.2",
     "@polywrap/wasm-js": "~0.12.2",

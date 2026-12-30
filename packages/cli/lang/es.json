@@ -287,5 +287,15 @@
   "lib_helpers_wrap_manifest_outputText": "WRAP manifest written in {path}",
   "lib_helpers_wrap_manifest_outputError": "Error writing WRAP manifest in {path}",
   "lib_helpers_wrap_manifest_outputWarning": "Warning writing WRAP manifest in {path}",
-  "lib_option_defaults_deprecated_project_manifest": "WARNING: the filename `{fileName}` is deprecated and will be removed from the default project manifest files in the future. Please rename it to `polywrap.yaml`."
+  "lib_option_defaults_deprecated_project_manifest": "WARNING: the filename `{fileName}` is deprecated and will be removed from the default project manifest files in the future. Please rename it to `polywrap.yaml`.",
+  "commands_build_options_docker": "Build inside Docker, for environments which can't build natively (uses the vm strategy unless --strategy is set)",
+  "commands_build_error_dockerLocal": "--docker cannot be used with the local strategy",
+  "lib_helpers_nativeBuildHint": "Native build failed. Install the prerequisites (see the CLI README), or run `polywrap build --docker`.",
+  "commands_common_options_internet": "Allow resolving URIs over the internet (GitHub, HTTP, public IPFS)",
+  "commands_build_error_dockerRequired": "The {strategy} strategy needs Docker, pass --docker to use it",
+  "commands_build_error_javascriptDisabled": "JavaScript / TypeScript wrapper builds are disabled for now",
+  "commands_infra_options_docker": "Allow running Docker, required by up, down and config",
+  "commands_infra_error_dockerRequired": "'infra {action}' needs Docker, pass --docker to use it",
+  "commands_create_error_internetRequired": "Downloading a template needs the internet, pass --internet to allow it",
+  "commands_create_options_internet": "Allow downloading the template over the internet"
 }

@@ -23,8 +23,9 @@ Options:
   --wrapper-envs <envs-path>            Path to a JSON file containing wrapper
                                         envs
   -o, --output-file <output-file-path>  Output file path for the test result
-  -j, --jobs <jobs...>                  Specify ids of jobs that you want to
-                                        run
+  -j, --jobs <jobs...>                  Specify ids of jobs that you want to run
+  --internet                            Allow resolving URIs over the internet
+                                        (GitHub, HTTP, public IPFS)
   -v, --verbose                         Verbose output (default: false)
   -q, --quiet                           Suppress output (default: false)
   -l, --log-file [path]                 Log file to save console output to

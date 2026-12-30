@@ -1,3 +1,4 @@
+import { describeDocker } from "../utils";
 import { clearStyle, polywrapCli } from "../utils";
 import { testBuildOutput } from "../helpers/testBuildOutput";
 import { BuildCommandOptions } from "../../../commands";
@@ -18,8 +19,7 @@ Options:
   -o, --output-dir <path>              Output directory for build results
                                        (default: ./build)
   -b, --bindgen <URI>                  Uri for custom bindgen wrap (must
-                                       implement wrap-abi-bindgen interface;
-                                       see
+                                       implement wrap-abi-bindgen interface; see
                                        https://github.com/polywrap/wrap-abi-bindgen)
   -c, --client-config <config-path>    Add custom configuration to the
                                        PolywrapClient
@@ -30,9 +30,14 @@ Options:
   --wrapper-envs <envs-path>           Path to a JSON file containing wrapper
                                        envs
   -s, --strategy <vm | image | local>  Strategy to use for building the wrapper
-                                       (default: vm)
+                                       (default: local)
+  --docker                             Build inside Docker, for environments
+                                       which can't build natively (uses the vm
+                                       strategy unless --strategy is set)
   -w, --watch                          Automatically execute command when
                                        changes are made (default: false)
+  --internet                           Allow resolving URIs over the internet
+                                       (GitHub, HTTP, public IPFS)
   -v, --verbose                        Verbose output (default: false)
   -q, --quiet                          Suppress output (default: false)
   -l, --log-file [path]                Log file to save console output to
@@ -209,10 +214,11 @@ describe("e2e tests for build command", () => {
     fs.unlinkSync(logFileAbsPath);
   });
 
-  describe("Image strategy", () => {
+  describeDocker("Image strategy", () => {
     it("Builds for assemblyscript", async () => {
       const { exitCode: code, stdout: output } = await Commands.build({
         strategy: "image",
+        docker: true,
       }, {
         cwd: getTestCaseDir(0),
         cli: polywrapCli,
@@ -272,7 +278,7 @@ describe("e2e tests for build command", () => {
       const testCaseName = testCases[i];
       const testCaseDir = getTestCaseDir(i);
 
-      let args: BuildCommandOptions;
+      let args: BuildCommandOptions & { docker?: boolean };
       let cmdFile = path.join(testCaseDir, "cmd.json");
       if (fs.existsSync(cmdFile)) {
         const cmdConfig = JSON.parse(fs.readFileSync(cmdFile, "utf-8"));
@@ -281,7 +287,12 @@ describe("e2e tests for build command", () => {
         }
       }
 
-      test(testCaseName, async () => {
+      // Docker cases need TEST_DOCKER, ENS resolution is not supported for now
+      const skip =
+        testCaseName === "016-local-import-uri" ||
+        (args?.docker && !process.env.TEST_DOCKER);
+
+      (skip ? test.skip : test)(testCaseName, async () => {
         const { exitCode, stdout, stderr } = await Commands.build({
           ...args,
           verbose: true

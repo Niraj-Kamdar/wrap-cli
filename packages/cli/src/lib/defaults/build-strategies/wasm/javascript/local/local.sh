@@ -1,8 +1,12 @@
-# Assumes user has curl and git installed
-# Install pwrup
-curl -L https://raw.githubusercontent.com/polywrap/pwr/main/pwrup/install | bash
+#!/bin/sh
+# Native JavaScript build. Args: <module dir> <output dir> <script file>
+# Run from the project's manifest directory.
+set -e
 
-# Use pwrup to install pwr
-$HOME/.pwr/bin/pwrup
-# Use pwr to build the script
-$HOME/.pwr/bin/pwr js build -f $3 -o build
+PWR="$(command -v pwr || echo "$HOME/.pwr/bin/pwr")"
+if [ ! -x "$PWR" ]; then
+  echo "Missing tool for a native build: pwr" >&2
+  exit 1
+fi
+
+"$PWR" js build -f "$3" -o "$2"

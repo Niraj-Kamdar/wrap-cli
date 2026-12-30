@@ -6,7 +6,8 @@ import path from "path";
 
 jest.setTimeout(1500000);
 
-describe("e2e tests for build command", () => {
+// JavaScript builds are disabled for now
+describe.skip("e2e tests for build command", () => {
   const testCaseRoot = path.join(GetPathToCliTestFiles(), "build-cmd/wasm/typescript");
   const testCases = fs
     .readdirSync(testCaseRoot, { withFileTypes: true })

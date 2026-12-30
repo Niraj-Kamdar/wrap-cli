@@ -1,3 +1,4 @@
+import { itInternet } from "../utils";
 import { clearStyle, polywrapCli } from "../utils";
 import { ProjectType, supportedLangs } from "../../../commands";
 import { UrlFormat } from "../../../lib";
@@ -5,7 +6,6 @@ import { UrlFormat } from "../../../lib";
 import { runCli } from "@polywrap/cli-js";
 import fs from "fs";
 import { rimrafSync } from "rimraf";
-import pjson from "../../../../package.json";
 import path from "path";
 
 const HELP = `Usage: polywrap create|c [options] [command]
@@ -17,8 +17,7 @@ Options:
 
 Commands:
   wasm [options] <language> <name>    Create a Polywrap wasm wrapper. langs:
-                                      assemblyscript, rust, golang, typescript,
-                                      interface
+                                      assemblyscript, rust, golang, interface
   app [options] <language> <name>     Create a Polywrap application. langs:
                                       typescript, python, rust, android, ios
   plugin [options] <language> <name>  Create a Polywrap plugin. langs:
@@ -28,14 +27,8 @@ Commands:
   help [command]                      display help for command
 `;
 
-const VERSION = pjson.version;
 
-export const copyFailedError = (input: string): RegExpMatchArray | null => {
-  // This regex matches the given command structure and captures the paths
-  const regex = /"command": "copy (\/[\w\-\.\/@]+) (\/[\w\-\.\/@]+)"/;
-  return input.match(regex);
-}
-
+export 
 const urlExamples = (format: UrlFormat): string => {
   if (format === UrlFormat.git) {
     return "https://github.com/polywrap/logging.git";
@@ -157,20 +150,9 @@ describe("e2e tests for create command", () => {
               ],
               config: {
                 cwd: __dirname,
-                cli: polywrapCli,
-                env: {
-                  ...process.env,
-                  OVERRIDE_CREATE_TEMPLATES_NPM: `@polywrap/templates@${VERSION}`
-                }
+                cli: polywrapCli
               }
             });
-
-            const match = copyFailedError(error);
-            const template = path.join(__dirname, "..", "..", "..", "..", "..", "templates", project, lang);
-            if (match && match.length > 1 && !fs.existsSync(match[1]) && fs.existsSync(template)) {
-              console.log("Skipping test because new templates can't be copied until the next release");
-              return;
-            }
 
             expect(code).toEqual(0);
             expect(clearStyle(output)).toContain(
@@ -243,7 +225,7 @@ describe("e2e tests for create command", () => {
           expect(output).toBe("");
         });
 
-        it("Should successfully generate project", async () => {
+        itInternet("Should successfully generate project", async () => {
           rimrafSync(`${__dirname}/test`);
 
           const { exitCode: code, stdout: output } = await runCli({

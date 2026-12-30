@@ -34,7 +34,8 @@ import { PolywrapClient } from "@polywrap/client-js";
 import { PolywrapManifest } from "@polywrap/polywrap-manifest-types-js";
 
 const defaultOutputDir = "./build";
-const defaultStrategy = SupportedStrategies.VM;
+const defaultStrategy = SupportedStrategies.LOCAL;
+const defaultDockerStrategy = SupportedStrategies.VM;
 const strategyStr = Object.values(SupportedStrategies).join(" | ");
 const defaultManifestStr = defaultPolywrapManifestFiles.join(" | ");
 const pathStr = intlMsg.commands_build_options_o_path();
@@ -55,6 +56,7 @@ export interface BuildCommandOptions extends BaseCommandOptions {
   codegenDir: string | false;
   watch: boolean;
   strategy: `${SupportedStrategies}`;
+  internet: boolean;
 }
 
 export const build: Command = {
@@ -98,7 +100,9 @@ export const build: Command = {
           default: defaultStrategy,
         })}`
       )
+      .option(`--docker`, `${intlMsg.commands_build_options_docker()}`)
       .option(`-w, --watch`, `${intlMsg.commands_common_options_w()}`)
+      .option(`--internet`, `${intlMsg.commands_common_options_internet()}`)
       .option("-v, --verbose", intlMsg.commands_common_options_verbose())
       .option("-q, --quiet", intlMsg.commands_common_options_quiet())
       .option(
@@ -107,8 +111,26 @@ export const build: Command = {
       )
       .action(
         async (
-          options: Partial<BuildCommandOptions> & { codegen: boolean }
+          options: Partial<BuildCommandOptions> & {
+            codegen: boolean;
+            docker?: boolean;
+          }
         ) => {
+          if (options.docker && options.strategy === "local") {
+            throw Error(intlMsg.commands_build_error_dockerLocal());
+          }
+          if (
+            !options.docker &&
+            options.strategy &&
+            options.strategy !== "local"
+          ) {
+            throw Error(
+              intlMsg.commands_build_error_dockerRequired({
+                strategy: options.strategy,
+              })
+            );
+          }
+
           await run({
             manifestFile: parseManifestFileOption(
               options.manifestFile,
@@ -121,8 +143,11 @@ export const build: Command = {
             noCodegen: !options.codegen || false,
             noWasm: !options.wasm || false,
             codegenDir: parseDirOptionNoDefault(options.codegenDir),
-            strategy: options.strategy || defaultStrategy,
+            strategy:
+              options.strategy ||
+              (options.docker ? defaultDockerStrategy : defaultStrategy),
             watch: options.watch || false,
+            internet: options.internet || false,
             verbose: options.verbose || false,
             quiet: options.quiet || false,
             logFile: parseLogFileOption(options.logFile),
@@ -179,6 +204,7 @@ async function run(options: Required<BuildCommandOptions>) {
     noCodegen,
     noWasm,
     codegenDir,
+    internet,
     verbose,
     quiet,
     logFile,
@@ -187,7 +213,10 @@ async function run(options: Required<BuildCommandOptions>) {
   const logger = createLogger({ verbose, quiet, logFile });
   const bindgenUri = parseUriOption(bindgen);
   const envs = await parseWrapperEnvsOption(wrapperEnvs);
-  const configBuilder = await parseClientConfigOption(clientConfig);
+  const configBuilder = await parseClientConfigOption(
+    clientConfig,
+    internet
+  );
 
   if (envs) {
     configBuilder.addEnvs(envs);
@@ -224,6 +253,11 @@ async function run(options: Required<BuildCommandOptions>) {
 
     const isInterface = language === "interface";
 
+    if (!noWasm && language === "wasm/typescript") {
+      logger.error(intlMsg.commands_build_error_javascriptDisabled());
+      process.exit(1);
+    }
+
     if (isInterface || noWasm) {
       buildStrategy = new NoopBuildStrategy({
         project: project as PolywrapProject,
@@ -254,6 +288,7 @@ async function run(options: Required<BuildCommandOptions>) {
           abi,
           codegenDirAbs: codegenDir || undefined,
           bindgenUri,
+          client,
         });
         const codegenSuccess = await codeGenerator.generate();
 

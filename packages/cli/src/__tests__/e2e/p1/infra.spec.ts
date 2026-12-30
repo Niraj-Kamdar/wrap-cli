@@ -1,3 +1,4 @@
+import { itDocker } from "../utils";
 import fs from 'fs';
 import path from "path";
 import net from "net";
@@ -32,6 +33,8 @@ Options:
                                (default: polywrap.infra.yaml |
                                polywrap.infra.yml)
   -o, --modules <module...>    Use only specified modules
+  --docker                     Allow running Docker, required by up, down and
+                               config
   -v, --verbose                Verbose output (default: false)
   -q, --quiet                  Suppress output (default: false)
   -l, --log-file [path]        Log file to save console output to
@@ -104,7 +107,10 @@ describe("e2e tests for infra command", () => {
 
   describe("Sanity", () => {
     afterEach(async () => {
+      if (!process.env.TEST_DOCKER) return;
+
       await Commands.infra("down", {
+        docker: true,
         manifestFile: "./polywrap.infra.yaml",
       }, {
         cwd: getTestCaseDir(0),
@@ -113,6 +119,7 @@ describe("e2e tests for infra command", () => {
       });
 
       await Commands.infra("down", {
+        docker: true,
         modules: ["eth-ens-ipfs"]
       }, {
         cwd: getTestCaseDir(0),
@@ -171,8 +178,8 @@ describe("e2e tests for infra command", () => {
       expect(sanitizedOutput).toContain("DEV_SERVER_ETH_TESTNET_PORT");
     });
 
-    it("Should validate and display composed docker manifest", async () => {
-      const { exitCode: code, stdout: output } = await Commands.infra("config", undefined, {
+    itDocker("Should validate and display composed docker manifest", async () => {
+      const { exitCode: code, stdout: output } = await Commands.infra("config", { docker: true }, {
         cwd: getTestCaseDir(0),
         cli: polywrapCli,
         env: process.env as Record<string, string>
@@ -186,8 +193,9 @@ describe("e2e tests for infra command", () => {
       expect(sanitizedOutput).toContain("ipfs:");
     });
 
-    it("Should set environment up with all modules if no --modules are passed", async () => {
+    itDocker("Should set environment up with all modules if no --modules are passed", async () => {
       await Commands.infra("down", {
+        docker: true,
         manifestFile: "./polywrap.infra.yaml",
       }, {
         cwd: getTestCaseDir(0),
@@ -200,6 +208,7 @@ describe("e2e tests for infra command", () => {
       ]);
 
       await Commands.infra("up", {
+        docker: true,
         manifestFile: "./polywrap.infra.yaml",
       }, {
         cwd: getTestCaseDir(0),
@@ -212,8 +221,8 @@ describe("e2e tests for infra command", () => {
       ]);
     });
 
-    it("Should correctly fetch default & local module", async () => {
-      await Commands.infra("up", undefined, {
+    itDocker("Should correctly fetch default & local module", async () => {
+      await Commands.infra("up", { docker: true }, {
         cwd: getTestCaseDir(4),
         cli: polywrapCli,
         env: process.env as Record<string, string>
@@ -224,15 +233,16 @@ describe("e2e tests for infra command", () => {
         { port: 8546, expected: true },
       ]);
 
-      await Commands.infra("down", undefined, {
+      await Commands.infra("down", { docker: true }, {
         cwd: getTestCaseDir(4),
         cli: polywrapCli,
         env: process.env as Record<string, string>
       });
     });
 
-    it("Should correctly open one process for default module because modules flag overwrites it", async () => {
+    itDocker("Should correctly open one process for default module because modules flag overwrites it", async () => {
       await Commands.infra("up", {
+        docker: true,
         modules: ["eth-ens-ipfs"]
       }, {
         cwd: getTestCaseDir(4),
@@ -245,6 +255,7 @@ describe("e2e tests for infra command", () => {
       ]);
 
       await Commands.infra("down", {
+        docker: true,
         modules: ["eth-ens-ipfs"]
       }, {
         cwd: getTestCaseDir(4),
@@ -253,8 +264,9 @@ describe("e2e tests for infra command", () => {
       });
     });
 
-    it("Should throw because default module declared in manifest is not recognized", async () => {
+    itDocker("Should throw because default module declared in manifest is not recognized", async () => {
       const { stderr } = await Commands.infra("up", {
+        docker: true,
         manifestFile: "./polywrap.infra.wrong.yaml"
       }, {
         cwd: getTestCaseDir(4),
@@ -267,8 +279,8 @@ describe("e2e tests for infra command", () => {
       );
     });
 
-    it("Should correctly fetch different local modules when they are declared as folder or file", async () => {
-      await Commands.infra("up", undefined, {
+    itDocker("Should correctly fetch different local modules when they are declared as folder or file", async () => {
+      await Commands.infra("up", { docker: true }, {
         cwd: getTestCaseDir(4),
         cli: polywrapCli,
         env: process.env as Record<string, string>
@@ -280,15 +292,15 @@ describe("e2e tests for infra command", () => {
         { port: 8547, expected: true },
       ]);
 
-      await Commands.infra("down", undefined, {
+      await Commands.infra("down", { docker: true }, {
         cwd: getTestCaseDir(4),
         cli: polywrapCli,
         env: process.env as Record<string, string>
       });
     });
 
-    it("Should tear down environment", async () => {
-      await Commands.infra("up", undefined, {
+    itDocker("Should tear down environment", async () => {
+      await Commands.infra("up", { docker: true }, {
         cwd: getTestCaseDir(0),
         cli: polywrapCli,
         env: process.env as Record<string, string>
@@ -299,7 +311,7 @@ describe("e2e tests for infra command", () => {
         { port: 8545, expected: true }
       ]);
 
-      await Commands.infra("down", undefined, {
+      await Commands.infra("down", { docker: true }, {
         cwd: getTestCaseDir(0),
         cli: polywrapCli,
         env: process.env as Record<string, string>
@@ -311,8 +323,9 @@ describe("e2e tests for infra command", () => {
       ]);
     });
 
-    it("Should set environment up with only selected modules", async () => {
+    itDocker("Should set environment up with only selected modules", async () => {
       await Commands.infra("up", {
+        docker: true,
         modules: ["ipfs"]
       }, {
         cwd: getTestCaseDir(0),
@@ -327,6 +340,7 @@ describe("e2e tests for infra command", () => {
       ]);
 
       await Commands.infra("down", {
+        docker: true,
         modules: ["ipfs"]
       }, {
         cwd: getTestCaseDir(0),
@@ -339,8 +353,9 @@ describe("e2e tests for infra command", () => {
       ]);
     });
 
-    it("Should throw error for --modules that don't exist in infra manifest and are not default modules", async () => {
+    itDocker("Should throw error for --modules that don't exist in infra manifest and are not default modules", async () => {
       const { exitCode: code, stderr } = await Commands.infra("config", {
+        docker: true,
         modules: ["notExistingModule alsoNotExisting"]
       }, {
         cwd: getTestCaseDir(0),
@@ -354,8 +369,9 @@ describe("e2e tests for infra command", () => {
       );
     });
 
-    it("Should setup and use a default module if --modules arg is passed and the module does not exist in the manifest", async () => {
+    itDocker("Should setup and use a default module if --modules arg is passed and the module does not exist in the manifest", async () => {
       await Commands.infra("up", {
+        docker: true,
         modules: ["eth-ens-ipfs"],
         verbose: true
       }, {
@@ -372,6 +388,7 @@ describe("e2e tests for infra command", () => {
 
     test("If a module declared in manifest has the same name of a default module, the manifest's should take precedence", async () => {
       const { stdout: withManifestModOutput } = await Commands.infra("config", {
+        docker: true,
         modules: ["eth-ens-ipfs"],
         verbose: true
       }, {
@@ -385,6 +402,7 @@ describe("e2e tests for infra command", () => {
       expect(withManifestModSanitizedOutput).toContain("dev-server:")
 
       const { stdout: withoutManifestModOutput } = await Commands.infra("config", {
+        docker: true,
         modules: ["eth-ens-ipfs"],
         verbose: true
       }, {
@@ -398,9 +416,10 @@ describe("e2e tests for infra command", () => {
       expect(withoutManifestModSanitizedOutput).not.toContain("dev-server:")
     })
 
-    it("Should set up a default environment if no manifest is present, but --modules option is passed", async () => {
+    itDocker("Should set up a default environment if no manifest is present, but --modules option is passed", async () => {
       
       await Commands.infra("up", {
+        docker: true,
         modules: ["eth-ens-ipfs"],
         verbose: true
       }, {
@@ -415,9 +434,10 @@ describe("e2e tests for infra command", () => {
       ]);
     })
 
-    it("Should not include default modules if no --modules option is passed and manifest exists", async () => {
+    itDocker("Should not include default modules if no --modules option is passed and manifest exists", async () => {
       
       const { stdout } = await Commands.infra("config", {
+        docker: true,
         verbose: true
       }, {
         cwd: getTestCaseDir(0),
@@ -430,9 +450,10 @@ describe("e2e tests for infra command", () => {
       expect(output).not.toContain("ens-scripts")
     })
 
-    it("Should fail if no manifest is present and no --modules option is passed", async () => {
+    itDocker("Should fail if no manifest is present and no --modules option is passed", async () => {
       
       const { exitCode, stderr } = await Commands.infra("config", {
+        docker: true,
         verbose: true
       }, {
         cwd: getTestCaseDir(3),
@@ -446,8 +467,9 @@ describe("e2e tests for infra command", () => {
   });
 
   describe("Duplicates", () => {
-    it("Should handle duplicate services", async () => {
+    itDocker("Should handle duplicate services", async () => {
       await Commands.infra("up", {
+        docker: true,
         verbose: true,
         modules: ["ganache", "dev-server"]
       }, {
@@ -462,6 +484,7 @@ describe("e2e tests for infra command", () => {
       ]);
 
       await Commands.infra("down", {
+        docker: true,
         verbose: true,
         modules: ["ganache", "dev-server"]
       }, {
@@ -471,8 +494,9 @@ describe("e2e tests for infra command", () => {
       });
     });
 
-    it("Should correctly duplicate pkg in different module", async () => {
+    itDocker("Should correctly duplicate pkg in different module", async () => {
       await Commands.infra("up", {
+        docker: true,
         verbose: true,
         modules: ["ipfs", "ipfs-duplicate"]
       }, {
@@ -486,6 +510,7 @@ describe("e2e tests for infra command", () => {
       ]);
 
       await Commands.infra("down", {
+        docker: true,
         verbose: true,
         modules: ["ipfs", "ipfs-duplicate"]
       }, {

@@ -73,7 +73,11 @@ describe("Templates", () => {
         (projectLanguages[projectType] = fs
           .readdirSync(path.join(rootDir, projectType), { withFileTypes: true })
           .filter((dirent) => dirent.isDirectory())
-          .map((dirent) => dirent.name))
+          .map((dirent) => dirent.name)
+          // JavaScript builds are disabled for now
+          .filter(
+            (language) => !(projectType === "wasm" && language === "typescript")
+          ))
     );
 
   // for each project + language

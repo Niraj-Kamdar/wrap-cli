@@ -1,3 +1,4 @@
+import { PolywrapClient } from "@polywrap/client-js";
 import {
   intlMsg,
   AnyProjectManifest,
@@ -77,7 +78,8 @@ export abstract class Project<TManifest extends AnyProjectManifest> {
     abi: Abi,
     generationSubPath?: string,
     bindgenUri?: string,
-    bindConfig?: Record<string, unknown>
+    bindConfig?: Record<string, unknown>,
+    client?: PolywrapClient
   ): Promise<BindOutput>;
 
   public get logger(): Logger {

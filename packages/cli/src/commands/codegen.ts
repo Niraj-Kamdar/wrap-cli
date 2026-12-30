@@ -36,6 +36,7 @@ export interface CodegenCommandOptions extends BaseCommandOptions {
   clientConfig: string | false;
   wrapperEnvs: string | false;
   watch: boolean;
+  internet: boolean;
 }
 
 export const codegen: Command = {
@@ -71,6 +72,7 @@ export const codegen: Command = {
         `${intlMsg.commands_common_options_wrapperEnvs()}`
       )
       .option(`-w, --watch`, `${intlMsg.commands_common_options_w()}`)
+      .option(`--internet`, `${intlMsg.commands_common_options_internet()}`)
       .option("-v, --verbose", intlMsg.commands_common_options_verbose())
       .option("-q, --quiet", intlMsg.commands_common_options_quiet())
       .option(
@@ -89,7 +91,8 @@ export const codegen: Command = {
           script: parseCodegenScriptOption(options.script),
           clientConfig: options.clientConfig || false,
           wrapperEnvs: options.wrapperEnvs || false,
-          verbose: options.verbose || false,
+          internet: options.internet || false,
+            verbose: options.verbose || false,
           quiet: options.quiet || false,
           logFile: parseLogFileOption(options.logFile),
           watch: options.watch || false,
@@ -107,6 +110,7 @@ async function run(options: Required<CodegenCommandOptions>) {
     bindgen,
     embed,
     script,
+    internet,
     verbose,
     quiet,
     logFile,
@@ -115,7 +119,10 @@ async function run(options: Required<CodegenCommandOptions>) {
   const logger = createLogger({ verbose, quiet, logFile });
   const bindgenUri = parseUriOption(bindgen);
   const envs = await parseWrapperEnvsOption(wrapperEnvs);
-  const configBuilder = await parseClientConfigOption(clientConfig);
+  const configBuilder = await parseClientConfigOption(
+    clientConfig,
+    internet
+  );
 
   if (envs) {
     configBuilder.addEnvs(envs);
@@ -167,6 +174,7 @@ async function run(options: Required<CodegenCommandOptions>) {
         project,
         bindgenUri,
         embeds,
+        client,
       });
 
   const execute = async (): Promise<boolean> => {

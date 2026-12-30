@@ -1,3 +1,4 @@
+import { itDocker } from "../utils";
 import { clearStyle, polywrapCli } from "../utils";
 
 import { Commands, ETH_ENS_IPFS_MODULE_CONSTANTS } from "@polywrap/cli-js";
@@ -32,9 +33,11 @@ const testCaseRoot = path.join(GetPathToCliTestFiles(), "deploy");
 
 const setup = async () => {
   await Commands.infra("down", {
+    docker: true,
     modules: ["eth-ens-ipfs"],
   })
   await Commands.infra("up", {
+    docker: true,
     modules: ["eth-ens-ipfs"],
   })
   // Wait a little longer just in case
@@ -51,11 +54,14 @@ jest.setTimeout(500000);
 
 describe("e2e tests for deploy command", () => {
   beforeAll(async () => {
+    if (!process.env.TEST_DOCKER) return;
     await setup()
   });
 
   afterAll(async () => {
+    if (!process.env.TEST_DOCKER) return;
     await Commands.infra("down", {
+    docker: true,
       modules: ["eth-ens-ipfs"],
     })
   });
@@ -73,7 +79,7 @@ describe("e2e tests for deploy command", () => {
     expect(clearStyle(output)).toEqual(HELP);
   });
 
-  it("Should deploy the project successfully", async () => {
+  itDocker("Should deploy the project successfully", async () => {
     const { exitCode: code, stdout: output, stderr: error } = await Commands.deploy({}, {
       cwd: getTestCaseDir(0),
       cli: polywrapCli,
@@ -90,7 +96,7 @@ describe("e2e tests for deploy command", () => {
     );
   });
 
-  it("Should output the deployment uri to URI.txt", async () => {
+  itDocker("Should output the deployment uri to URI.txt", async () => {
     const deploymentFilePath = path.join(getTestCaseDir(0), "URI.txt");
     if (fs.existsSync(deploymentFilePath)) {
       fs.unlinkSync(deploymentFilePath);
@@ -116,7 +122,7 @@ describe("e2e tests for deploy command", () => {
     );
   });
 
-  it("Should record successful deployments in the deployment log", async () => {
+  itDocker("Should record successful deployments in the deployment log", async () => {
     const deploymentFilePath = path.join(getTestCaseDir(0), "URI.txt");
     const deployLogFilePath = path.join(getTestCaseDir(0), "/.polywrap/deploy/deploy.log");
 
@@ -142,7 +148,7 @@ describe("e2e tests for deploy command", () => {
     expect(lastLogEntry).toContain(deploymentUri);
   });
 
-  it("Should output the results to a file if -o is passed", async () => {
+  itDocker("Should output the results to a file if -o is passed", async () => {
     const yamlRes = await Commands.deploy({
       outputFile: "./output.yaml",
     }, {
@@ -200,7 +206,7 @@ describe("e2e tests for deploy command", () => {
     ])
   });
 
-  it("Should show warning if no manifest ext is found in deploy package", async () => {
+  itDocker("Should show warning if no manifest ext is found in deploy package", async () => {
     const { exitCode: code, stdout: output } = await Commands.deploy({}, {
       cwd: getTestCaseDir(1),
       cli: polywrapCli,
@@ -215,7 +221,7 @@ describe("e2e tests for deploy command", () => {
     );
   });
 
-  it("Should throw if manifest ext exists and config property is invalid", async () => {
+  itDocker("Should throw if manifest ext exists and config property is invalid", async () => {
     const { exitCode: code, stderr } = await Commands.deploy({}, {
       cwd: getTestCaseDir(2),
       cli: polywrapCli,
@@ -228,7 +234,7 @@ describe("e2e tests for deploy command", () => {
     expect(sanitizedErr).toContain("gatewayUri is not of a type(s) string")
   });
 
-  it("Should throw and stop chain if error is found", async () => {
+  itDocker("Should throw and stop chain if error is found", async () => {
     const { exitCode: code, stdout: output, stderr } = await Commands.deploy({}, {
       cwd: getTestCaseDir(3),
       cli: polywrapCli,
@@ -250,7 +256,7 @@ describe("e2e tests for deploy command", () => {
     expect(code).toEqual(1);
   });
 
-  it("Should throw if environment variable is not loaded but defined in manifest", async () => {
+  itDocker("Should throw if environment variable is not loaded but defined in manifest", async () => {
     const { exitCode: code, stderr } = await Commands.deploy({}, {
       cwd: getTestCaseDir(4),
       cli: polywrapCli,
@@ -261,7 +267,7 @@ describe("e2e tests for deploy command", () => {
     expect(code).toEqual(1);
   });
 
-  it("Should deploy an interface successfully", async () => {
+  itDocker("Should deploy an interface successfully", async () => {
     const { exitCode: code, stdout: output, stderr: error } = await Commands.deploy({}, {
       cwd: getTestCaseDir(5),
       cli: polywrapCli,

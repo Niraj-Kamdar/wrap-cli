@@ -109,11 +109,51 @@ Currently, `build` can be run for Wasm, Plugin and Interface projects.
   By default, `build` performs wasm compilation. This option skips this step.
 
 - `-s, --strategy <strategy>`
-  Specify which build strategy to use. By default, the `vm` build strategy is used.
+  Specify which build strategy to use: `local` (native, the default), `vm` or `image` (both need Docker, so pass `--docker` too).
   Available strategies:
   - `vm`: Uses Docker only for the source building part of the build process. At build time, it pulls a pre-built image with all necessary system dependencies, env vars and runtime; and it instantiates a Docker container with it. The Docker container instantiates bind-mounts (volumes) to copy the sources and dependencies from the host, build the sources inside the container, and copy the build artifacts back to the host machine. This approach ensures that the sources will be built in a reproducible environment but it doesn't use Docker for anything else and no image is built at runtime.
   - `image`: Implies building a Docker image at runtime, where dependencies are installed and sources are copied and built as Dockerfile instructions. On subsequent builds, Docker tries to reuse cached image layers and rebuild accordingly. This approach is notably slow but the complete process happens in Docker, and can be reproduced, examined and audited layer by layer (from dependency installation to build artifacts output).
   - `local` - Does not use Docker at all. It simply executes a .sh file that contains the necessary instructions to install dependencies and build sources. While this is the fastest way of building, it requires you, the user, to have all prerequisite system dependencies installed. In addition, given that sources are built on the host machine and not a reproducible docker environment, reproducibility isn't guaranteed.
+
+- `--docker`
+  Build inside Docker (`vm` strategy unless `--strategy` is set), for environments that can't build natively.
+
+#### Native build prerequisites
+
+`build` compiles Wasm on your machine by default, so the tools for your wrapper's language must be on your `PATH`. Native builds need a POSIX shell (Linux, macOS or WSL). If you can't install the tools, use `polywrap build --docker`.
+
+- **Rust** (`wasm/rust`)
+  - [rustup](https://rustup.rs), then `rustup target add wasm32-unknown-unknown`
+  - `cargo install toml-cli wasm-snip wasm-tools`
+  - `cargo install wasm-bindgen-cli --version 0.2.92` (newer versions can fail with `failed to find intrinsics`). If your project depends on `wasm-bindgen`, use the version in your `Cargo.lock` instead
+  - `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen)
+- **AssemblyScript** (`wasm/assemblyscript`)
+  - Node.js and Yarn
+  - `assemblyscript@0.19.23` in your project's `devDependencies`
+- **Go** (`wasm/golang`)
+  - Go and [TinyGo](https://tinygo.org) at compatible versions (TinyGo 0.28.1 supports Go 1.18 to 1.20)
+  - `wasm2wat` from [WABT](https://github.com/WebAssembly/wabt)
+  - `cargo install wasm-snip`
+  - `wasm-opt` from Binaryen
+- **JavaScript** (`wasm/javascript`)
+  - `pwr`, installed to `~/.pwr/bin` or on your `PATH`
+
+Docker builds use pinned tool versions, so they are more reproducible than native builds.
+
+- `--internet`
+  Allow resolving URIs over the internet.
+
+#### Working offline
+
+`codegen`, `build` and `create` need no network: the binding generators and project templates ship with the CLI. Native builds still use your language's package manager, which downloads your project's libraries the first time (Cargo, Yarn or Go modules). After one build online they are cached and builds work offline.
+
+Without `--internet`, only local paths, embedded wraps and the local IPFS gateway are resolved. `--internet` (on `build`, `codegen` and `test`) adds GitHub, HTTP and public IPFS. ENS and `wrapscan.io` resolution are not available.
+
+JavaScript / TypeScript wrapper builds are disabled for now.
+
+#### Tests needing Docker or the internet
+
+These are skipped unless asked for: set `TEST_DOCKER=1` or `TEST_INTERNET=1`.
 
 - `-w, --watch`
   Watch the Project's files and automatically rebuild when a file is changed.
@@ -181,6 +221,9 @@ All subcommands share the following arguments:
 
 #### Options
 
+- `--internet`
+  Required by `create template`, which downloads from a URL.
+
 All subcommands share the following options:
 
 - `-o, --output-dir <path>`
@@ -247,6 +290,9 @@ For more information on the `infra` command and how to create your own Infra mod
     Show Polywrap infrastructure's required .env variables
 
 #### Options
+
+- `--docker`
+  Allow running Docker. Required by `up`, `down` and `config`.
 - `-m, --manifest-file <path>`
   Specify the `infra` extension manifest file.
   By default, `infra` searches for `polywrap.infra.yaml`.
@@ -259,7 +305,7 @@ For more information on the `infra` command and how to create your own Infra mod
 Polywrap comes with a default `eth-ens-ipfs` module which can be used to test your wrappers locally:
 
 ```
-polywrap infra up --modules=eth-ens-ipfs
+polywrap infra up --docker --modules=eth-ens-ipfs
 ```
 
 The default infrastructure module defines a docker container with:

@@ -21,6 +21,7 @@ import { WasmEmbed } from "./WasmEmbed";
 import path from "path";
 import { BindLanguage } from "@polywrap/schema-bind";
 import { writeDirectorySync } from "@polywrap/os-js";
+import { PolywrapClient } from "@polywrap/client-js";
 import { Uri } from "@polywrap/core-js";
 import { Abi } from "@polywrap/schema-parse";
 
@@ -29,6 +30,7 @@ export interface CodeGeneratorConfig {
   abi: Abi;
   codegenDirAbs?: string;
   bindgenUri?: Uri;
+  client?: PolywrapClient;
   embeds?: WasmEmbed[];
 }
 
@@ -105,7 +107,8 @@ export class CodeGenerator {
       this._config.abi,
       codegenDir,
       this._config.bindgenUri?.toString(),
-      bindConfig
+      bindConfig,
+      this._config.client
     );
 
     resetDir(binding.outputDirAbs);

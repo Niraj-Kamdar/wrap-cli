@@ -1,3 +1,4 @@
+import { PolywrapClient } from "@polywrap/client-js";
 import { ProjectConfig, Project } from ".";
 import {
   loadPluginManifest,
@@ -125,7 +126,9 @@ export class PluginProject extends Project<PluginManifest> {
   public async generateSchemaBindings(
     abi: WrapAbi,
     generationSubPath?: string,
-    bindgenUri?: string
+    bindgenUri?: string,
+    bindConfig?: Record<string, unknown>,
+    client?: PolywrapClient
   ): Promise<BindOutput> {
     const moduleDirectory =
       await this.getGenerationDirectory(generationSubPath);
@@ -145,6 +148,7 @@ export class PluginProject extends Project<PluginManifest> {
         abi,
       },
       outputDirAbs: moduleDirectory,
+      client,
     };
 
     return bindSchema(options, bindgenUri);

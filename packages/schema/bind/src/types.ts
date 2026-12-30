@@ -1,3 +1,4 @@
+import { PolywrapClient } from "@polywrap/client-js";
 import { OutputDirectory } from "@polywrap/os-js";
 import { WrapManifest } from "@polywrap/wrap-manifest-types-js";
 
@@ -32,6 +33,8 @@ export interface BindOptions {
   wrapInfo: WrapManifest;
   config?: Record<string, unknown>;
   outputDirAbs: string;
+  // Used to run a custom bindgen wrap URI
+  client?: PolywrapClient;
 }
 
 // TODO: Can I use types instead of hardcoded values here?

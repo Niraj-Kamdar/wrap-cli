@@ -87,7 +87,7 @@ function toKebabCase(camelCase: string): string {
   return camelCase.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
-function parseValue(value: string | string[] | boolean): string {
+function parseValue(value: string | string[]): string {
   if (Array.isArray(value)) {
     return value.join(" ");
   }
@@ -101,6 +101,11 @@ function parseOptions<TOptions extends BaseCommandOptions>(
   if (options) {
     for (const [key, value] of Object.entries(options)) {
       if (value === undefined) continue;
+      // Boolean options are flags, which take no value
+      if (typeof value === "boolean") {
+        if (value) parsed.push(`--${toKebabCase(key)}`);
+        continue;
+      }
       if (key !== "args") {
         parsed.push(`--${toKebabCase(key)}`);
       }

@@ -23,6 +23,7 @@ export enum InfraActions {
 }
 
 export interface InfraCommandOptions extends BaseCommandOptions {
+  docker: boolean;
   manifestFile: string | false;
   modules: string[] | false;
 }
@@ -75,6 +76,7 @@ export const infra: Command = {
         `-o, --modules <${moduleNameStr}...>`,
         intlMsg.commands_infra_options_o()
       )
+      .option(`--docker`, `${intlMsg.commands_infra_options_docker()}`)
       .option("-v, --verbose", intlMsg.commands_common_options_verbose())
       .option("-q, --quiet", intlMsg.commands_common_options_quiet())
       .option(
@@ -82,7 +84,11 @@ export const infra: Command = {
         `${intlMsg.commands_build_options_l()}`
       )
       .action(async (action, options: Partial<InfraCommandOptions>) => {
+        if (action !== InfraActions.VARS && !options.docker) {
+          throw Error(intlMsg.commands_infra_error_dockerRequired({ action }));
+        }
         await run(action, {
+          docker: options.docker || false,
           manifestFile: options.manifestFile || false,
           modules: options.modules || false,
           verbose: options.verbose || false,
@@ -99,7 +105,7 @@ Default Modules: \n${readdirSync(DEFAULT_MODULES_PATH)
   .map((m) => `\n- ${m}`)
   .join("")}
 
-Example: 'polywrap infra up --modules=eth-ens-ipfs'.`;
+Example: 'polywrap infra up --docker --modules=eth-ens-ipfs'.`;
 
 async function run(
   action: InfraActions,

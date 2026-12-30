@@ -1,3 +1,4 @@
 {
-  "strategy": "image"
+  "strategy": "image",
+  "docker": true
 }

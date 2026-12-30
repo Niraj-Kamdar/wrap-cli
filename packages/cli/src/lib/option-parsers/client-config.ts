@@ -2,16 +2,18 @@ import { intlMsg } from "../intl";
 import { importTypescriptModule } from "../system";
 import { getTestEnvClientConfig } from "../test-env";
 
-import { PolywrapClientConfigBuilder } from "@polywrap/client-config-builder-js";
+import { getDefaultClientConfigBuilder } from "./default-client-config";
+
 import path from "path";
 import { ClientConfigBuilder } from "@polywrap/client-config-builder-js";
 
 export async function parseClientConfigOption(
-  clientConfig: string | undefined | false
+  clientConfig: string | undefined | false,
+  internet = false
 ): Promise<ClientConfigBuilder> {
-  const builder = new PolywrapClientConfigBuilder().addDefaults();
+  const builder = getDefaultClientConfigBuilder(internet);
 
-  builder.add(getTestEnvClientConfig());
+  builder.add(getTestEnvClientConfig(internet));
 
   if (clientConfig) {
     let configModule;

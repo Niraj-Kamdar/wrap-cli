@@ -1,60 +1,67 @@
 #!/bin/sh
+# Native Rust build. Args: <module dir> <output dir>
+# Run from the project's manifest directory.
+set -e
 
-# Install the wasm32 rust build target
-rustup target add wasm32-unknown-unknown
+MODULE_DIR="$1"
+OUTPUT_DIR="$2"
 
-# Install the toml-cli
-cargo install toml-cli
+missing=""
+for tool in cargo rustc toml wasm-bindgen wasm-snip wasm-tools wasm-opt; do
+  command -v "$tool" >/dev/null 2>&1 || missing="$missing $tool"
+done
+if [ -n "$missing" ]; then
+  echo "Missing tools for a native build:$missing" >&2
+  exit 1
+fi
+if [ ! -d "$(rustc --print target-libdir --target wasm32-unknown-unknown)" ]; then
+  echo "Missing Rust target: run 'rustup target add wasm32-unknown-unknown'" >&2
+  exit 1
+fi
 
-# Install wasm-snip
-cargo install wasm-snip
+STAGING="$(mktemp -d)"
+cp "$MODULE_DIR/Cargo.toml" "$STAGING/Cargo.toml.orig"
 
-# Install wasm-bindgen
-cargo install wasm-bindgen-cli
+# Cargo.toml is edited for the build, so always put the original back
+restore() {
+  cp "$STAGING/Cargo.toml.orig" "$MODULE_DIR/Cargo.toml"
+  rm -rf "$STAGING"
+}
+trap restore EXIT
+trap 'exit 1' INT TERM
 
-# Install wasm-tools
-cargo install wasm-tools
+set_toml() {
+  toml set "$MODULE_DIR/Cargo.toml" "$1" "$2" > "$STAGING/Cargo.toml"
+  cp "$STAGING/Cargo.toml" "$MODULE_DIR/Cargo.toml"
+}
 
-# Ensure the module at {{dir}} has the crate-type = ["cdylib"]
-toml set "$1"/Cargo.toml lib.crate-type ["cdylib"] > "$1"/Cargo-local.toml && \
-  mv "$1"/Cargo.toml "$1"/Cargo-bak.toml && \
-  mv "$1"/Cargo-local.toml "$1"/Cargo.toml
+# Point linked packages (one "name=path" per line) at their local sources
+if [ -n "$POLYWRAP_LINKED_PACKAGES" ]; then
+  echo "$POLYWRAP_LINKED_PACKAGES" | while IFS='=' read -r name dir; do
+    set_toml "dependencies.$name.path" "$dir"
+  done
+fi
 
-# Clean up artifacts left by the toml CLI program ("["cdylib"]" -> ["cdylib"])
-sed -i .bak 's/"\[cdylib\]"/\["cdylib"\]/g' "$1"/Cargo.toml && \
-  rm -rf "$1"/Cargo.toml.bak
+set_toml package.name module
+set_toml lib.crate-type '["cdylib"]'
+# toml-cli writes the array as a string: "["cdylib"]" -> ["cdylib"]
+sed 's/"\[\\*"cdylib\\*"\]"/["cdylib"]/g' "$MODULE_DIR/Cargo.toml" > "$STAGING/Cargo.toml"
+cp "$STAGING/Cargo.toml" "$MODULE_DIR/Cargo.toml"
 
-# Ensure the package name = "module"
-toml set "$1"/Cargo.toml package.name "module" > "$1"/Cargo-local.toml && \
-  rm -rf "$1"/Cargo.toml && \
-  mv "$1"/Cargo-local.toml "$1"/Cargo.toml
-
-# Ensure the Wasm module is configured to use imported memory
+# The Wasm module must use imported memory
 export RUSTFLAGS="-C link-arg=-z -C link-arg=stack-size=65536 -C link-arg=--import-memory"
 
-# Build the module
-cargo build --manifest-path "$1"/Cargo.toml \
-  --target wasm32-unknown-unknown --release
+cargo build --manifest-path "$MODULE_DIR/Cargo.toml" \
+  --target wasm32-unknown-unknown --release --target-dir "$MODULE_DIR/target"
 
-# Replace the modified Cargo.toml with the backup
-rm -rf "$1"/Cargo.toml && mv "$1"/Cargo-bak.toml "$1"/Cargo.toml
-
-# Enable the "WASM_INTERFACE_TYPES" feature, which will remove the __wbindgen_throw import.
-# See: https://github.com/rustwasm/wasm-bindgen/blob/7f4663b70bd492278bf0e7bba4eeddb3d840c868/crates/cli-support/src/lib.rs#L397-L403
+# Removes the __wbindgen_throw import
 export WASM_INTERFACE_TYPES=1
 
-# Run wasm-bindgen over the module, replacing all placeholder __wbindgen_... imports
-wasm-bindgen "$1"/target/wasm32-unknown-unknown/release/module.wasm --out-dir "$2" --out-name bg_module.wasm
+wasm-bindgen "$MODULE_DIR/target/wasm32-unknown-unknown/release/module.wasm" \
+  --out-dir "$STAGING" --out-name module_bg.wasm
+wasm-snip "$STAGING/module_bg.wasm" -o "$STAGING/snipped.wasm" -p '.*__wbindgen_throw'
+wasm-tools strip "$STAGING/snipped.wasm" -d wasm-interface-types -o "$STAGING/stripped.wasm"
 
-# Run wasm-tools strip to remove the wasm-interface-types custom section
-wasm-tools strip "$2"/bg_module.wasm -d wasm-interface-types -o "$2"/strip_module.wasm
-rm -rf "$2"/bg_module.wasm
-
-# Run wasm-snip to trip down the size of the binary, removing any dead code
-wasm-snip "$2"/strip_module.wasm -o "$2"/snipped_module.wasm
-rm -rf "$2"/strip_module.wasm
-
-# Use wasm-opt to perform the "asyncify" post-processing step over all modules
 export ASYNCIFY_STACK_SIZE=24576
-wasm-opt --asyncify -Os "$2"/snipped_module.wasm -o "$2"/wrap.wasm
-rm -rf "$2"/snipped_module.wasm
+mkdir -p "$OUTPUT_DIR"
+wasm-opt --asyncify -Os "$STAGING/stripped.wasm" -o "$OUTPUT_DIR/wrap.wasm"

@@ -1,12 +1,10 @@
 import { ETH_ENS_IPFS_MODULE_CONSTANTS } from "../../lib";
 
-import {
-  BuilderConfig,
-  PolywrapClientConfigBuilder,
-} from "@polywrap/client-config-builder-js";
+import { getDefaultClientConfigBuilder } from "../option-parsers/default-client-config";
+
+import { BuilderConfig } from "@polywrap/client-config-builder-js";
 import * as Web3 from "@polywrap/web3-config-bundle-js";
 import * as Sys from "@polywrap/sys-config-bundle-js";
-import { ExtendableUriResolver } from "@polywrap/uri-resolver-extensions-js";
 import {
   ethereumWalletPlugin,
   Connections,
@@ -14,7 +12,9 @@ import {
 } from "@polywrap/ethereum-wallet-js";
 import { IWrapPackage, Uri } from "@polywrap/core-js";
 
-export function getTestEnvClientConfig(): Partial<BuilderConfig> {
+export function getTestEnvClientConfig(
+  internet = false
+): Partial<BuilderConfig> {
   // TODO: move this into its own package, since it's being used everywhere?
   // maybe have it exported from test-env.
   const ipfsProvider = ETH_ENS_IPFS_MODULE_CONSTANTS.ipfsProvider;
@@ -22,7 +22,7 @@ export function getTestEnvClientConfig(): Partial<BuilderConfig> {
   const ensAddress = ETH_ENS_IPFS_MODULE_CONSTANTS.ensAddresses.ensAddress;
   const testnetEnsResolverUri = "proxy/testnet-ens-contenthash-uri-resolver";
 
-  const builder = new PolywrapClientConfigBuilder().addDefaults();
+  const builder = getDefaultClientConfigBuilder(internet);
 
   const ipfsResolverEnv =
     builder.config.envs[Uri.from(Sys.bundle.ipfsResolver.uri).toString()];
@@ -31,10 +31,12 @@ export function getTestEnvClientConfig(): Partial<BuilderConfig> {
     .addEnvs({
       [Sys.bundle.ipfsResolver.uri]: {
         provider: ipfsProvider,
-        fallbackProviders: [
-          ipfsResolverEnv.provider,
-          ...(ipfsResolverEnv.fallbackProviders as string[]),
-        ],
+        fallbackProviders: internet
+          ? [
+              ipfsResolverEnv.provider,
+              ...(ipfsResolverEnv.fallbackProviders as string[]),
+            ]
+          : [],
         retries: { tryResolveUri: 2, getFile: 2 },
       },
       [testnetEnsResolverUri]: {
@@ -63,16 +65,6 @@ export function getTestEnvClientConfig(): Partial<BuilderConfig> {
         }),
       }) as IWrapPackage,
     });
-
-  const resolverExtensions =
-    builder.config.interfaces[
-      ExtendableUriResolver.defaultExtInterfaceUris[0].uri
-    ];
-
-  builder.addInterfaceImplementations(
-    ExtendableUriResolver.defaultExtInterfaceUris[0].uri,
-    [testnetEnsResolverUri, ...resolverExtensions]
-  );
 
   return builder.config;
 }
