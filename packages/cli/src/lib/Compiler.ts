@@ -168,7 +168,7 @@ export class Compiler {
           throw Error(`Resource can't be found.`);
         }
 
-        await fse.copy(folderPath, outputDir, { recursive: true });
+        await fse.copy(folderPath, outputDir);
       }
     );
   }

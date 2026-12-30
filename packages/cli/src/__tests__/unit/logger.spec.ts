@@ -30,8 +30,8 @@ describe("Logging unit tests", () => {
       logger.warn(testMessage);
       logger.error(testMessage);
 
-      expect(logSpy1).toBeCalledTimes(5);
-      expect(logSpy2).toBeCalledTimes(5);
+      expect(logSpy1).toHaveBeenCalledTimes(5);
+      expect(logSpy2).toHaveBeenCalledTimes(5);
     });
 
     it("should set a log", () => {
@@ -89,8 +89,8 @@ describe("Logging unit tests", () => {
       logger.warn(testMessage);
       logger.error(testMessage);
 
-      expect(logSpy1).toBeCalledTimes(5);
-      expect(logSpy2).toBeCalledTimes(1);
+      expect(logSpy1).toHaveBeenCalledTimes(5);
+      expect(logSpy2).toHaveBeenCalledTimes(1);
     });
 
     it("should call shorthand log functions appropriately", () => {

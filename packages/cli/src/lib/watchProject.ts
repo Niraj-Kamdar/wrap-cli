@@ -4,11 +4,13 @@ import { Watcher, WatchEvent, watchEventName } from "./system";
 
 import { ILogger } from "@polywrap/logging-js";
 import readline from "readline";
+import path from "path";
 
 export type WatchProjectOptions = {
   execute: () => Promise<boolean>;
   logger: ILogger;
   project: Project<AnyProjectManifest>;
+  /** Directories which should not be watched */
   ignored?: string[];
 };
 
@@ -49,8 +51,22 @@ export async function watchProject(
   // Watch the directory
   const watcher = new Watcher();
 
+  const manifestDir = path.resolve(project.getManifestDir());
+  const ignoredDirs = (ignored || []).map((dir) => path.resolve(dir));
+
+  // chokidar no longer supports globs, so match paths explicitly
+  const isIgnored = (file: string): boolean => {
+    const target = path.resolve(file);
+
+    return (
+      ignoredDirs.some(
+        (dir) => target === dir || target.startsWith(dir + path.sep)
+      ) || path.relative(manifestDir, target).split(path.sep).includes("wrap")
+    );
+  };
+
   watcher.start(project.getManifestDir(), {
-    ignored: ignored,
+    ignored: isIgnored,
     ignoreInitial: true,
     execute: async (events: WatchEvent[]) => {
       // Log all of the events encountered

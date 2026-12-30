@@ -5,7 +5,7 @@ import path from "path";
 import fs from "fs";
 import fse from "fs-extra";
 import extractZip from "extract-zip";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 import yaml from "yaml";
 
 const tempCacheDir = path.join(__dirname, ".tmp");
@@ -56,7 +56,7 @@ async function main() {
   fs.unlinkSync(zipFile);
 
   // Copy the docker-compose contents into the infra-modules folder
-  rimraf.sync(destDir);
+  rimrafSync(destDir);
   await fse.ensureDir(destDir);
   fse.copySync(sourceDir, destDir, {
     recursive: true,
@@ -101,7 +101,7 @@ async function main() {
   fs.writeFileSync(yamlDockerComposePath, rawYamlDockerCompose);
 
   // Clean up the temp folder
-  await rimraf.sync(tempCacheDir);
+  rimrafSync(tempCacheDir);
 }
 
 main()

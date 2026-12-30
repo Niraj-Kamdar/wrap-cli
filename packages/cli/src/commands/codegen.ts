@@ -199,7 +199,7 @@ async function run(options: Required<CodegenCommandOptions>) {
       execute,
       logger,
       project,
-      ignored: [codegenDir + "/**", project.getManifestDir() + "/**/wrap/**"],
+      ignored: codegenDir ? [codegenDir] : [],
     });
   }
 }

@@ -8,7 +8,7 @@ const fifsRegistrarJSON = loadContract("ens", "FIFSRegistrar");
 const publicResolverJSON = loadContract("resolver", "PublicResolver");
 
 interface RegisterArgs {
-  provider: ethers.providers.JsonRpcProvider;
+  provider: ethers.JsonRpcProvider;
   addresses: {
     ensAddress: string;
     registrarAddress: string;
@@ -24,7 +24,7 @@ export async function registerENS({
   domain,
   cid,
 }: RegisterArgs) {
-  const signer = provider.getSigner();
+  const signer = await provider.getSigner();
   const signerAddress = await signer.getAddress();
 
   const ens = new ethers.Contract(ensAddress, ensJSON.abi, signer);
@@ -41,16 +41,16 @@ export async function registerENS({
     signer
   );
 
-  await registrar.methods.register(
+  await registrar.register(
     utf8ToKeccak256(domain.replace(".eth", "")),
     signerAddress
   );
 
-  await ens.methods.setResolver(ethers.utils.namehash(domain), resolverAddress);
+  await ens.setResolver(ethers.namehash(domain), resolverAddress);
 
-  await resolver.methods.setContenthash(
-    ethers.utils.namehash(domain),
+  await resolver.setContenthash(
+    ethers.namehash(domain),
     `0x${contentHash.fromIpfs(cid)}`,
-    { gas: 5000000 }
+    { gasLimit: 5000000 }
   );
 }

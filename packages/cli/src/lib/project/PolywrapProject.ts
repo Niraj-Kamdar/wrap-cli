@@ -177,9 +177,8 @@ export class PolywrapProject extends Project<PolywrapManifest> {
     bindgenUri?: string,
     bindConfig?: Record<string, unknown>
   ): Promise<BindOutput> {
-    const codegenDirectory = await this.getGenerationDirectory(
-      generationSubPath
-    );
+    const codegenDirectory =
+      await this.getGenerationDirectory(generationSubPath);
 
     // Clean the code generation
     resetDir(codegenDirectory);
@@ -325,7 +324,6 @@ export class PolywrapProject extends Project<PolywrapManifest> {
           fsExtra.copySync(sourceDir, destinationDir, {
             overwrite: true,
             dereference: true,
-            recursive: true,
             filter: (src: string) => {
               if (fs.lstatSync(src).isSymbolicLink()) {
                 return false;

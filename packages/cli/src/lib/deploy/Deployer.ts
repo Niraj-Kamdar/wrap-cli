@@ -147,9 +147,7 @@ export class Deployer {
     }
   }
 
-  private async _getDeployModule(
-    moduleName: string
-  ): Promise<{
+  private async _getDeployModule(moduleName: string): Promise<{
     deployModule: DeployModule;
     manifestExt: JsonSchema | undefined;
   }> {

@@ -102,7 +102,8 @@ export class DockerVMBuildStrategy extends BuildStrategy<void> {
         );
       });
 
-      const language = (await this.project.getBuildLanguage()) as BuildableLanguage;
+      const language =
+        (await this.project.getBuildLanguage()) as BuildableLanguage;
 
       if (buildManifestConfig.polywrap_linked_packages) {
         if (fse.existsSync(this._volumePaths.linkedPackages)) {

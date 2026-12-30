@@ -1,13 +1,12 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "types": ["node"],
+    "strict": false,
+    "rootDir": "./src",
     "esModuleInterop": true,
-    "lib": [
-      "es2015",
-      "es5",
-      "dom"
-    ],
+    "lib": ["es2021", "dom"],
     "outDir": "build",
-    "downlevelIteration": true,
     "experimentalDecorators": true,
     "moduleResolution": "node",
     "declaration": true,
@@ -21,7 +20,8 @@
     "noUnusedLocals": true,
     "module": "commonjs",
     "sourceMap": true,
-    "target": "es5",
+    "skipLibCheck": true,
+    "target": "es2021",
     "resolveJsonModule": true,
     "strictNullChecks": true
   },

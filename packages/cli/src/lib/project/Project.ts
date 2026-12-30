@@ -19,7 +19,10 @@ export interface ProjectConfig {
 export abstract class Project<TManifest extends AnyProjectManifest> {
   protected _cache: CacheDirectory;
 
-  constructor(protected _config: ProjectConfig, _cache: CacheDirectoryConfig) {
+  constructor(
+    protected _config: ProjectConfig,
+    _cache: CacheDirectoryConfig
+  ) {
     this._cache = new CacheDirectory(_cache);
   }
 

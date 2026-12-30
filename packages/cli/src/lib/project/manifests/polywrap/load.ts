@@ -173,9 +173,9 @@ export async function loadDeployManifest(
 
     try {
       let result = deserializeDeployManifest(manifest, { logger: logger });
-      result = (loadEnvironmentVariables(
-        (result as unknown) as Record<string, unknown>
-      ) as unknown) as DeployManifest;
+      result = loadEnvironmentVariables(
+        result as unknown as Record<string, unknown>
+      ) as unknown as DeployManifest;
       return Promise.resolve(result);
     } catch (e) {
       return Promise.reject(e);
@@ -252,9 +252,9 @@ export async function loadInfraManifest(
 
     try {
       let result = deserializeInfraManifest(manifest, { logger: logger });
-      result = (loadEnvironmentVariables(
-        (result as unknown) as Record<string, unknown>
-      ) as unknown) as InfraManifest;
+      result = loadEnvironmentVariables(
+        result as unknown as Record<string, unknown>
+      ) as unknown as InfraManifest;
       return Promise.resolve(result);
     } catch (e) {
       return Promise.reject(e);

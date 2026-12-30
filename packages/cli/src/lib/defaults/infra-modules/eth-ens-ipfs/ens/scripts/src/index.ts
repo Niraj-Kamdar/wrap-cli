@@ -7,12 +7,12 @@ async function run() {
     throw Error("ETH_PROVIDER undefined");
   }
 
-  const provider = new ethers.providers.JsonRpcProvider(
+  const provider = new ethers.JsonRpcProvider(
       `http://${process.env.ETH_PROVIDER}`
   );
 
   console.log("Waiting for RPC node...");
-  await provider.ready;
+  await provider.getBlockNumber();
 
   console.log("Deploying ENS...")
   const addresses = await deployENS(provider);

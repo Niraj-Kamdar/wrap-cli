@@ -5,9 +5,7 @@ import {
 } from "./";
 
 export type AnyProjectManifestLanguage =
-  | PolywrapManifestLanguage
-  | PluginManifestLanguage
-  | AppManifestLanguage;
+  PolywrapManifestLanguage | PluginManifestLanguage | AppManifestLanguage;
 
 export type BuildableLanguage =
   | Exclude<PolywrapManifestLanguage, "interface" | "wasm/typescript">

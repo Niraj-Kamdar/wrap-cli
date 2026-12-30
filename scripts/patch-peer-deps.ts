@@ -1,4 +1,4 @@
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 import path from "path";
 
 const packagesToPatch = [
@@ -13,7 +13,7 @@ const packagesToPatch = [
 
 function main () {
   for (const packageToPatch of packagesToPatch) {
-    rimraf.sync(
+    rimrafSync(
       path.join(
         __dirname,
         "../node_modules",

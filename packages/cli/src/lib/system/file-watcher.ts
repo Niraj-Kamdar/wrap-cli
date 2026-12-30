@@ -1,13 +1,9 @@
 import { intlMsg } from "../";
 
-import chokidar from "chokidar";
+import chokidar, { ChokidarOptions } from "chokidar";
 
 export type WatchEventType =
-  | "add"
-  | "addDir"
-  | "change"
-  | "unlink"
-  | "unlinkDir";
+  "add" | "addDir" | "change" | "unlink" | "unlinkDir";
 
 export const watchEventNames: Record<WatchEventType, string> = {
   add: "File Added",
@@ -26,7 +22,7 @@ export interface WatchEvent {
   path: string;
 }
 
-export interface WatchOptions extends chokidar.WatchOptions {
+export interface WatchOptions extends ChokidarOptions {
   execute: (events: WatchEvent[]) => Promise<void>;
 }
 

@@ -10,8 +10,8 @@ export function createLogger(options: {
   const level = options.quiet
     ? LogLevel.ERROR
     : options.verbose
-    ? LogLevel.DEBUG
-    : LogLevel.INFO;
+      ? LogLevel.DEBUG
+      : LogLevel.INFO;
 
   const logs: Logs = {
     console: new ConsoleLog(level),

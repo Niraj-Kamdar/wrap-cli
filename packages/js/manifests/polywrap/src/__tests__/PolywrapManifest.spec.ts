@@ -7,30 +7,30 @@ describe("Polywrap Manifest Validation", () => {
     const manifestPath = __dirname + "/manifest/polywrap/file-string-malformed/polywrap.yaml";
     const manifest = fs.readFileSync(manifestPath, "utf-8");
 
-    expect(() => deserializePolywrapManifest(manifest)).toThrowError(/instance.source.schema does not match pattern/);
+    expect(() => deserializePolywrapManifest(manifest)).toThrow(/instance.source.schema does not match pattern/);
   });
   it("Should throw incorrect version format error", async () => {
     const manifestPath = __dirname + "/manifest/polywrap/incorrect-version-format/polywrap.yaml";
     const manifest = fs.readFileSync(manifestPath, "utf-8");
 
-    expect(() => deserializePolywrapManifest(manifest)).toThrowError(/Unrecognized PolywrapManifest schema format/);
+    expect(() => deserializePolywrapManifest(manifest)).toThrow(/Unrecognized PolywrapManifest schema format/);
   });
   it("Should throw not accepted field error", async () => {
     const manifestPath = __dirname + "/manifest/polywrap/not-accepted-field/polywrap.yaml";
     const manifest = fs.readFileSync(manifestPath, "utf-8");
 
-    expect(() => deserializePolywrapManifest(manifest)).toThrowError(/not allowed to have the additional property "not_accepted_field"/);
+    expect(() => deserializePolywrapManifest(manifest)).toThrow(/not allowed to have the additional property "not_accepted_field"/);
   });
   it("Should throw required field missing error", async () => {
     const manifestPath = __dirname + "/manifest/polywrap/required-field-missing/polywrap.yaml";
     const manifest = fs.readFileSync(manifestPath, "utf-8");
-    expect(() => deserializePolywrapManifest(manifest)).toThrowError(/instance.source requires property "schema"/);
+    expect(() => deserializePolywrapManifest(manifest)).toThrow(/instance.source requires property "schema"/);
   });
   it("Should throw wrong type error", async () => {
     const manifestPath = __dirname + "/manifest/polywrap/wrong-type/polywrap.yaml";
     const manifest = fs.readFileSync(manifestPath, "utf-8");
 
-    expect(() => deserializePolywrapManifest(manifest)).toThrowError(/instance.source.module is not of a type\(s\) string/);
+    expect(() => deserializePolywrapManifest(manifest)).toThrow(/instance.source.module is not of a type\(s\) string/);
   });
   it("Should deserialize manifest as expected", async () => {
     const manifestPath = __dirname + "/manifest/polywrap/sanity/polywrap.yaml";

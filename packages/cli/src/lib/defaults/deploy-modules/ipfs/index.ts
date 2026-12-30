@@ -41,7 +41,7 @@ class IPFSDeployer implements DeployModule {
     const result = await client.invoke<AddResult[]>({
       uri: Sys.bundle.ipfsHttpClient.uri,
       method: "addDir",
-      args: (args as unknown) as Record<string, unknown>,
+      args: args as unknown as Record<string, unknown>,
     });
 
     if (!result.ok) throw result.error;

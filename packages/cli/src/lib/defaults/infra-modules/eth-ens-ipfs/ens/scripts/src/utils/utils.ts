@@ -17,21 +17,22 @@ export function loadContract(
 }
 
 export async function deploy(
-  provider: ethers.providers.JsonRpcProvider,
+  provider: ethers.JsonRpcProvider,
   { abi, bytecode }: ContractJson,
   ...args: any[]
-) {
+): Promise<{ contract: ethers.Contract; address: string }> {
   const factory = new ethers.ContractFactory(
     abi,
     bytecode,
-    provider.getSigner()
+    await provider.getSigner()
   );
   const contract = await factory.deploy(...args);
-  contract.connect(provider.getSigner());
+  await contract.waitForDeployment();
+  const address = await contract.getAddress();
 
-  return contract;
+  return { contract: contract as ethers.Contract, address };
 }
 
-export async function utf8ToKeccak256(value: string) {
-  return ethers.utils.keccak256(ethers.utils.toUtf8Bytes(value));
+export function utf8ToKeccak256(value: string): string {
+  return ethers.keccak256(ethers.toUtf8Bytes(value));
 }

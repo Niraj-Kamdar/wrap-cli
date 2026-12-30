@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 import copyfiles from "copyfiles";
 import { writeFileSync } from "@polywrap/os-js";
 import fse from "fs-extra";
@@ -38,12 +38,12 @@ export class CacheDirectory {
   }
 
   public resetCache(): void {
-    rimraf.sync(this.getCacheDir());
+    rimrafSync(this.getCacheDir());
   }
 
   public removeCacheDir(dir: string): void {
     const folderPath = path.join(this.getCacheDir(), dir);
-    rimraf.sync(folderPath);
+    rimrafSync(folderPath);
   }
 
   public getCachePath(subpath: string): string {

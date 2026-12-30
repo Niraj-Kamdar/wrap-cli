@@ -334,6 +334,7 @@ export class ReadDecoder extends Read {
         byteLength = <u32>this._view.getUint16();
         break;
       case Format.EXT32:
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         byteLength = this._view.getUint32();
         break;
       default:

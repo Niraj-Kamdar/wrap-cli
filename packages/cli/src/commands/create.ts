@@ -12,7 +12,7 @@ import {
 import fse from "fs-extra";
 import path from "path";
 import yesno from "yesno";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 import { Argument } from "commander";
 
 const nameStr = intlMsg.commands_create_options_projectName();
@@ -39,13 +39,11 @@ export const supportedLangs = {
 };
 
 export type ProjectType = keyof typeof supportedLangs;
-export type SupportedWasmLangs = typeof supportedLangs.wasm[number];
-export type SupportedAppLangs = typeof supportedLangs.app[number];
-export type SupportedPluginLangs = typeof supportedLangs.plugin[number];
+export type SupportedWasmLangs = (typeof supportedLangs.wasm)[number];
+export type SupportedAppLangs = (typeof supportedLangs.app)[number];
+export type SupportedPluginLangs = (typeof supportedLangs.plugin)[number];
 type SupportedLangs =
-  | SupportedWasmLangs
-  | SupportedAppLangs
-  | SupportedPluginLangs;
+  SupportedWasmLangs | SupportedAppLangs | SupportedPluginLangs;
 
 export interface CreateCommandOptions extends BaseCommandOptions {
   outputDir: string | false;
@@ -223,7 +221,7 @@ async function run(
         dir: projectDir,
       });
       logger.info(overwritingMessage);
-      rimraf.sync(projectDir);
+      rimrafSync(projectDir);
     } else {
       process.exit(8);
     }

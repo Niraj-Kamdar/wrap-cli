@@ -4,7 +4,7 @@ import { UrlFormat } from "../../../lib";
 
 import { runCli } from "@polywrap/cli-js";
 import fs from "fs";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 import pjson from "../../../../package.json";
 import path from "path";
 
@@ -144,7 +144,7 @@ describe("e2e tests for create command", () => {
           });
     
           it("Should successfully generate project", async () => {
-            rimraf.sync(`${__dirname}/test`);
+            rimrafSync(`${__dirname}/test`);
         
             const { exitCode: code, stdout: output, stderr: error } = await runCli({
               args: [
@@ -177,7 +177,7 @@ describe("e2e tests for create command", () => {
               "🔥 You are ready "
             );
 
-            rimraf.sync(`${__dirname}/test`);
+            rimrafSync(`${__dirname}/test`);
           }, 60000);
         })
       }
@@ -244,7 +244,7 @@ describe("e2e tests for create command", () => {
         });
 
         it("Should successfully generate project", async () => {
-          rimraf.sync(`${__dirname}/test`);
+          rimrafSync(`${__dirname}/test`);
 
           const { exitCode: code, stdout: output } = await runCli({
             args: [
@@ -266,7 +266,7 @@ describe("e2e tests for create command", () => {
             "🔥 You are ready "
           );
 
-          rimraf.sync(`${__dirname}/test`);
+          rimrafSync(`${__dirname}/test`);
         }, 60000);
       })
     }

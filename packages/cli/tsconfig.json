@@ -1,13 +1,7 @@
 {
   "extends": "../../tsconfig",
   "compilerOptions": {
-    "lib": [
-      "es2020",
-      "es2015",
-      "es5",
-      "dom",
-      "ESNext.AsyncIterable"
-    ],
+    "lib": ["es2021", "dom", "ESNext.AsyncIterable"],
     "outDir": "build",
     "declarationDir": "build/types",
     "esModuleInterop": true,

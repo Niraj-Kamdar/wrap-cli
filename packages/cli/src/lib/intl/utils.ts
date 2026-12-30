@@ -23,7 +23,7 @@ export function getIntl(locale: string = osLocale.sync()): IntlShape<string> {
     {
       locale: localeData.lang,
       defaultLocale: "en",
-      messages: (localeData.messages as unknown) as Record<string, string>,
+      messages: localeData.messages as unknown as Record<string, string>,
     },
     cache
   );

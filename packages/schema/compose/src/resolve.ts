@@ -1,6 +1,5 @@
 /* eslint-disable no-useless-escape */
 /* eslint-disable @typescript-eslint/naming-convention */
-/* eslint-disable @typescript-eslint/ban-types */
 
 import {
   ExternalImport,
@@ -71,7 +70,8 @@ export async function resolveUseStatements(
   abi: WrapAbi
 ): Promise<ModuleCapability[]> {
   const useKeywordCapture = /^(?:#|""")*use[ \n\t]/gm;
-  const useCapture = /(?:#|""")*use[ \n\t]*{([a-zA-Z0-9_, \n\t]+)}[ \n\t]*for[ \n\t]*(\w+)[ \n\t]/g;
+  const useCapture =
+    /(?:#|""")*use[ \n\t]*{([a-zA-Z0-9_, \n\t]+)}[ \n\t]*for[ \n\t]*(\w+)[ \n\t]/g;
 
   const keywords = [...schema.matchAll(useKeywordCapture)];
   const useStatements = [...schema.matchAll(useCapture)];
@@ -82,10 +82,8 @@ export async function resolveUseStatements(
     );
   }
 
-  const importedModuleByNamespace: Record<
-    string,
-    ImportedModuleDefinition
-  > = {};
+  const importedModuleByNamespace: Record<string, ImportedModuleDefinition> =
+    {};
 
   abi.importedModuleTypes &&
     abi.importedModuleTypes.forEach((value) => {
@@ -139,8 +137,10 @@ export async function resolveImportsAndParseSchemas(
   }
 
   const importKeywordCapture = /^(?:#|""")*import\s/gm;
-  const externalImportCapture = /(?:#|""")*import\s*(?:({[^}]+}|\*))\s*into\s*(\w+?)\s*from\s*[\"'`]([^\"'`\s]+)[\"'`]/g;
-  const localImportCapture = /(?:#|""")*import\s*(?:({[^}]+}|\*))\s*from\s*[\"'`]([^\"'`\s]+)[\"'`]/g;
+  const externalImportCapture =
+    /(?:#|""")*import\s*(?:({[^}]+}|\*))\s*into\s*(\w+?)\s*from\s*[\"'`]([^\"'`\s]+)[\"'`]/g;
+  const localImportCapture =
+    /(?:#|""")*import\s*(?:({[^}]+}|\*))\s*from\s*[\"'`]([^\"'`\s]+)[\"'`]/g;
 
   const keywords = [...schema.matchAll(importKeywordCapture)];
   const externalImportStatements = [...schema.matchAll(externalImportCapture)];
@@ -244,18 +244,14 @@ interface Namespaced {
 type ImportMap = Record<
   string,
   (
-    | ImportedObjectDefinition
-    | ImportedModuleDefinition
-    | ImportedEnumDefinition
+    ImportedObjectDefinition | ImportedModuleDefinition | ImportedEnumDefinition
   ) &
     Namespaced
 >;
 
 type EnumOrObjectOrEnv = ObjectDefinition | EnumDefinition | EnvDefinition;
 type ImportedEnumOrObjectOrEnv =
-  | ImportedObjectDefinition
-  | ImportedEnumDefinition
-  | ImportedEnvDefinition;
+  ImportedObjectDefinition | ImportedEnumDefinition | ImportedEnvDefinition;
 
 // A transformation that converts all object definitions into
 // imported object definitions
@@ -713,8 +709,7 @@ async function resolveExternalImports(
     // For each imported type to resolve
     for (const importedType of extTypesToImport) {
       let extTypes:
-        | (ModuleDefinition | ObjectDefinition | EnumDefinition)[]
-        | undefined;
+        (ModuleDefinition | ObjectDefinition | EnumDefinition)[] | undefined;
       let visitorFunc: Function | undefined;
       let trueType:
         | ImportedModuleDefinition
@@ -1042,10 +1037,7 @@ async function resolveLocalImports(
 
     for (const importedType of extTypesToImport) {
       let type:
-        | ModuleDefinition
-        | ObjectDefinition
-        | EnumDefinition
-        | undefined;
+        ModuleDefinition | ObjectDefinition | EnumDefinition | undefined;
       let visitorFunc: Function;
 
       if (isModuleType(importedType)) {

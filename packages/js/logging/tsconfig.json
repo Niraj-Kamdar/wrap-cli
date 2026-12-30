@@ -1,10 +1,7 @@
 {
   "extends": "../../../tsconfig",
   "compilerOptions": {
-    "outDir": "build",
-    "typeRoots": [
-      "./src/**/*.d.ts"
-    ]
+    "outDir": "build"
   },
   "include": [
     "./src/**/*.ts"

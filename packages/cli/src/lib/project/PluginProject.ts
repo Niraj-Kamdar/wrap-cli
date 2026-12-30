@@ -127,9 +127,8 @@ export class PluginProject extends Project<PluginManifest> {
     generationSubPath?: string,
     bindgenUri?: string
   ): Promise<BindOutput> {
-    const moduleDirectory = await this.getGenerationDirectory(
-      generationSubPath
-    );
+    const moduleDirectory =
+      await this.getGenerationDirectory(generationSubPath);
     // Clean the code generation
     resetDir(moduleDirectory);
 

@@ -36,8 +36,10 @@ export function extractAnnotateDirective(
   if (node.directives) {
     for (const dir of node.directives) {
       if (dir.name.value === "annotate") {
-        type = (dir.arguments?.find((arg) => arg.name.value === "type")
-          ?.value as StringValueNode).value;
+        type = (
+          dir.arguments?.find((arg) => arg.name.value === "type")
+            ?.value as StringValueNode
+        ).value;
         if (!type) {
           throw new Error(
             `Annotate directive: ${node.name.value} has invalid arguments`

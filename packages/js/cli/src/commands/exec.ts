@@ -9,12 +9,12 @@ export type CommandFn<TOptions extends BaseCommandOptions> = (
 
 export type CommandWithArgsFn<
   TArguments extends unknown[],
-  TOptions extends BaseCommandOptions
+  TOptions extends BaseCommandOptions,
 > = (
   ...args: [
     ...targs: TArguments,
     options?: Partial<TOptions>,
-    config?: CliConfig
+    config?: CliConfig,
   ]
 ) => ReturnType<typeof runCli>;
 
@@ -36,13 +36,13 @@ export function execCommandWithArgsFn<
     arguments: unknown[];
   },
   TArguments extends unknown[] = TTypes["arguments"],
-  TOptions extends BaseCommandOptions = TTypes["options"]
+  TOptions extends BaseCommandOptions = TTypes["options"],
 >(command: string): CommandWithArgsFn<TArguments, TOptions> {
   return async (
     ...args: [
       ...targs: TArguments,
       options?: Partial<TOptions>,
-      config?: CliConfig
+      config?: CliConfig,
     ]
   ) => {
     const commandArgs = [];

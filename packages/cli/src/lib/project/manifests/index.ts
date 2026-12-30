@@ -11,6 +11,4 @@ import {
 } from "@polywrap/polywrap-manifest-types-js";
 
 export type AnyProjectManifest =
-  | PolywrapManifest
-  | PluginManifest
-  | AppManifest;
+  PolywrapManifest | PluginManifest | AppManifest;

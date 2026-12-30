@@ -290,7 +290,7 @@ async function run(options: Required<BuildCommandOptions>) {
       execute,
       logger,
       project,
-      ignored: [outputDir + "/**", project.getManifestDir() + "/**/wrap/**"],
+      ignored: [outputDir],
     });
   }
 }

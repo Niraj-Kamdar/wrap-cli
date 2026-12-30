@@ -151,9 +151,10 @@ export function extractEnvDirective(
   if (node.directives) {
     for (const dir of node.directives) {
       if (dir.name.value === "env") {
-        const required = (dir.arguments?.find(
-          (arg) => arg.name.value === "required"
-        )?.value as BooleanValueNode).value;
+        const required = (
+          dir.arguments?.find((arg) => arg.name.value === "required")
+            ?.value as BooleanValueNode
+        ).value;
         if (required === undefined) {
           throw new Error(
             `Env directive: ${node.name.value} has invalid arguments`

@@ -8,7 +8,7 @@ export const addFirstLast: AbiTransforms = {
       const arrays: Record<string, unknown[]> = {};
 
       for (const key of Object.keys(def)) {
-        const value = ((def as unknown) as Record<string, unknown>)[key];
+        const value = (def as unknown as Record<string, unknown>)[key];
 
         if (Array.isArray(value)) {
           arrays[key] = setFirstLast(value);

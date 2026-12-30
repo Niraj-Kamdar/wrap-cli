@@ -9,84 +9,84 @@ const publicResolverJSON = loadContract("resolver", "PublicResolver");
 
 const tld = "eth";
 
-export async function deployENS(provider: ethers.providers.JsonRpcProvider) {
-  const signer = provider.getSigner();
+export async function deployENS(provider: ethers.JsonRpcProvider) {
+  const signer = await provider.getSigner();
   const signerAddress = await signer.getAddress();
   // Registry
-  const ens = await deploy(provider, ensJSON);
+  const { contract: ens, address: ensAddress } = await deploy(provider, ensJSON);
 
   // Resolver
-  const resolver = await deploy(provider, publicResolverJSON, ens.address);
-  await setupResolver(ens, resolver, signerAddress);
+  const { contract: resolver, address: resolverAddress } = await deploy(
+    provider,
+    publicResolverJSON,
+    ensAddress
+  );
+  await setupResolver(ens, resolver, resolverAddress, signerAddress);
 
   // Registrar
-  const registrar = await deploy(
+  const { address: registrarAddress } = await deploy(
     provider,
     fifsRegistrarJSON,
-    ens.address,
-    ethers.utils.namehash(tld)
+    ensAddress,
+    ethers.namehash(tld)
   );
-  await setupRegistrar(ens, registrar, signerAddress);
+  await setupRegistrar(ens, registrarAddress);
 
   // Reverse Registrar
-  const reverse = await deploy(
+  const { address: reverseAddress } = await deploy(
     provider,
     reverseRegistrarJSON,
-    ens.address,
-    resolver.address
+    ensAddress,
+    resolverAddress
   );
-  await setupReverseRegistrar(ens, reverse, signerAddress);
+  await setupReverseRegistrar(ens, reverseAddress, signerAddress);
 
   return {
-    ensAddress: ens.address,
-    resolverAddress: resolver.address,
-    registrarAddress: registrar.address,
-    reverseAddress: reverse.address,
+    ensAddress,
+    resolverAddress,
+    registrarAddress,
+    reverseAddress,
   };
 }
 
 async function setupResolver(
   ens: ethers.Contract,
   resolver: ethers.Contract,
+  resolverAddress: string,
   accountAddress: string
 ) {
-  const resolverNode = ethers.utils.namehash("resolver");
+  const resolverNode = ethers.namehash("resolver");
   const resolverLabel = utf8ToKeccak256("resolver");
 
-  await ens.setSubnodeOwner(
-    ethers.utils.hexZeroPad(ethers.constants.AddressZero, 32),
-    resolverLabel,
-    accountAddress
-  );
-  await ens.setResolver(resolverNode, resolver.address);
-  await resolver["setAddr(bytes32,address)"](resolverNode, resolver.address);
+  await ens.setSubnodeOwner(ethers.ZeroHash, resolverLabel, accountAddress);
+  await ens.setResolver(resolverNode, resolverAddress);
+  await resolver["setAddr(bytes32,address)"](resolverNode, resolverAddress);
 }
 
 async function setupRegistrar(
   ens: ethers.Contract,
-  registrar: ethers.Contract,
-  accountAddress: string
+  registrarAddress: string
 ) {
   await ens.setSubnodeOwner(
-    ethers.utils.hexZeroPad(ethers.constants.AddressZero, 32),
+    ethers.ZeroHash,
     utf8ToKeccak256(tld),
-    registrar.address
+    registrarAddress
   );
 }
 
 async function setupReverseRegistrar(
   ens: ethers.Contract,
-  reverseRegistrar: ethers.Contract,
+  reverseRegistrarAddress: string,
   accountAddress: string
 ) {
   await ens.setSubnodeOwner(
-    ethers.utils.hexZeroPad(ethers.constants.AddressZero, 32),
+    ethers.ZeroHash,
     utf8ToKeccak256("reverse"),
     accountAddress
   );
   await ens.setSubnodeOwner(
-    ethers.utils.namehash("reverse"),
+    ethers.namehash("reverse"),
     utf8ToKeccak256("addr"),
-    reverseRegistrar.address
+    reverseRegistrarAddress
   );
 }

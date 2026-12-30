@@ -31,10 +31,13 @@ export class NodeDependencyFetcher extends InfraDependencyFetcher {
       name: "polywrap-infra",
       version: "1.0.0",
       private: true,
-      dependencies: packages.reduce((acc, current) => {
-        acc[current.name] = current.versionOrPath;
-        return acc;
-      }, {} as Record<string, string>),
+      dependencies: packages.reduce(
+        (acc, current) => {
+          acc[current.name] = current.versionOrPath;
+          return acc;
+        },
+        {} as Record<string, string>
+      ),
     };
 
     this.config.cache.writeCacheFile(

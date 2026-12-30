@@ -65,8 +65,8 @@ const _parseCurrentType = (rootType: string, type: string): CurrentAbi => {
     currentType: hasSubType
       ? type.substring(0, openAngleBracketIdx)
       : required
-      ? type.substring(0, type.length - 1)
-      : type,
+        ? type.substring(0, type.length - 1)
+        : type,
     subType: hasSubType
       ? type.substring(openAngleBracketIdx + 1, closeAngleBracketIdx)
       : undefined,

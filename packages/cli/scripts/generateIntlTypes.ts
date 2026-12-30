@@ -88,11 +88,12 @@ function main(tsConfigPath: string, langPath: string, targetFilePath: string) {
     // declare an options interface if message contains fields
     if (args.length > 0) {
       const intName = id + "_Options";
-      const messageInt = sourceFile.addInterface({ name: intName });
-      messageInt.setIsExported(true);
-      for (const arg of args) {
-        messageInt.addProperty({ name: arg, type: "string" });
-      }
+      // a type alias (not an interface) is assignable to formatjs' Record values
+      const messageType = sourceFile.addTypeAlias({
+        name: intName,
+        type: `{ ${args.map((arg) => `${arg}: string`).join("; ")} }`,
+      });
+      messageType.setIsExported(true);
       // add to IntlMsg interface and obj -> with options argument
       intlMsgInt.addProperty({
         name: id,

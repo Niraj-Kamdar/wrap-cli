@@ -11,7 +11,7 @@ include = [
 ]
 
 [dependencies]
-polywrap = { version = "~0.1.10" }
-serde = {version = "1.0.145", features = ["derive"]}
+polywrap = { version = "~0.1.11" }
+serde = {version = "1.0.230", features = ["derive"]}
 
 [dev-dependencies]

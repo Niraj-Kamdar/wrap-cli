@@ -39,7 +39,7 @@ async function invokeBindgenWrap(
   const result = await client.invoke<Output>({
     uri,
     method: "generateBindings",
-    args: (args as unknown) as Record<string, unknown>,
+    args: args as unknown as Record<string, unknown>,
   });
   if (!result.ok) throw result.error;
   const output = result.value;

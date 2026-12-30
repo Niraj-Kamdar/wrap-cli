@@ -7,7 +7,10 @@ import { LogLevel } from "@polywrap/logging-js";
 export class FileLog extends Log {
   private _logFileStream: WriteStream;
 
-  constructor(public readonly logFilePath: string, level: LogLevel) {
+  constructor(
+    public readonly logFilePath: string,
+    level: LogLevel
+  ) {
     super(level);
     this._createWriteStream();
   }

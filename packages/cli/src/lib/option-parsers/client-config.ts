@@ -22,17 +22,19 @@ export async function parseClientConfigOption(
     } else if (configPath.endsWith(".ts")) {
       configModule = await importTypescriptModule(path.resolve(configPath));
     } else {
-      const configsModuleMissingExportMessage = intlMsg.commands_test_error_clientConfigInvalidFileExt(
-        { module: configPath }
-      );
+      const configsModuleMissingExportMessage =
+        intlMsg.commands_test_error_clientConfigInvalidFileExt({
+          module: configPath,
+        });
       console.error(configsModuleMissingExportMessage);
       process.exit(1);
     }
 
     if (!configModule || !configModule.configure) {
-      const configsModuleMissingExportMessage = intlMsg.commands_test_error_clientConfigModuleMissingExport(
-        { module: configModule }
-      );
+      const configsModuleMissingExportMessage =
+        intlMsg.commands_test_error_clientConfigModuleMissingExport({
+          module: configModule,
+        });
       console.error(configsModuleMissingExportMessage);
       process.exit(1);
     }

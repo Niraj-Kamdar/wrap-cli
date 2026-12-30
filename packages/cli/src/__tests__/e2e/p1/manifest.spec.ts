@@ -6,7 +6,7 @@ import { Commands, runCli } from "@polywrap/cli-js"
 import fs from "fs";
 import fse from "fs-extra";
 import path from "path";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 
 const HELP = `Usage: polywrap manifest|m [options] [command]
 
@@ -165,7 +165,7 @@ describe("e2e tests for manifest command", () => {
         const samplesDir = path.join(testsRoot, "samples");
 
         if (fs.existsSync(tempDir)) {
-          rimraf.sync(tempDir);
+          rimrafSync(tempDir);
         }
 
         await fse.copy(samplesDir, tempDir);
@@ -173,7 +173,7 @@ describe("e2e tests for manifest command", () => {
 
       afterAll(async () => {
         if (fs.existsSync(tempDir)) {
-          rimraf.sync(tempDir);
+          rimrafSync(tempDir);
         }
       });
 

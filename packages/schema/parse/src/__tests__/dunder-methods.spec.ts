@@ -40,13 +40,13 @@ describe("Polywrap Schema shouldn't contain dunder method name", () => {
 
   for (const [key, value] of Object.entries(ErrorSchemas)) {
     it(`should throw error for ${key}`, () => {
-      expect(() => parseSchema(value)).toThrowError();
+      expect(() => parseSchema(value)).toThrow();
     });
   }
 
   for (const [key, value] of Object.entries(ValidSchemas)) {
     it(`shouldn't throw error for ${key}`, () => {
-      expect(() => parseSchema(value)).not.toThrowError();
+      expect(() => parseSchema(value)).not.toThrow();
     });
   }
 

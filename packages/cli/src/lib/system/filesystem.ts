@@ -1,9 +1,9 @@
 import fs from "fs";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 
 export function resetDir(dir: string): void {
   if (fs.existsSync(dir)) {
-    rimraf.sync(dir);
+    rimrafSync(dir);
   }
 
   fs.mkdirSync(dir, { recursive: true });

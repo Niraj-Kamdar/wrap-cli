@@ -146,11 +146,8 @@ export class Infra {
   }
 
   public getFilteredModules(): NamedModule[] {
-    const {
-      modulesToUse,
-      defaultInfraModulesPath,
-      infraManifest,
-    } = this._config;
+    const { modulesToUse, defaultInfraModulesPath, infraManifest } =
+      this._config;
 
     const manifestModules: NamedModule[] = Object.entries(
       infraManifest?.modules ?? {}
@@ -242,17 +239,20 @@ export class Infra {
     modules: NamedRemoteModule[],
     installationDir: string
   ): Promise<ModuleWithPath[]> {
-    const classifiedModules = modules.reduce((prev, current) => {
-      const registry = current.registry as Registry;
+    const classifiedModules = modules.reduce(
+      (prev, current) => {
+        const registry = current.registry as Registry;
 
-      if (prev[registry]) {
-        prev[registry].push(current);
-      } else {
-        prev[registry] = [current];
-      }
+        if (prev[registry]) {
+          prev[registry].push(current);
+        } else {
+          prev[registry] = [current];
+        }
 
-      return prev;
-    }, {} as Record<Registry, NamedRemoteModule[]>);
+        return prev;
+      },
+      {} as Record<Registry, NamedRemoteModule[]>
+    );
 
     const modulesWithComposePaths: ModuleWithPath[] = [];
 
@@ -314,9 +314,8 @@ export class Infra {
       remoteModules,
       installationDir
     );
-    const localModulesWithComposePaths = await this._fetchLocalModules(
-      localModules
-    );
+    const localModulesWithComposePaths =
+      await this._fetchLocalModules(localModules);
 
     const modulesWithComposePaths = [
       ...remoteModulesWithComposePaths,

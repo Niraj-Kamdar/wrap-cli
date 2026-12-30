@@ -125,7 +125,8 @@ export const generateProjectTemplate = async (
 
     if (!isOnline) {
       const offlineMessage = intlMsg.lib_generators_projectGenerator_offline();
-      const fallbackMessage = intlMsg.lib_generators_projectGenerator_fallback();
+      const fallbackMessage =
+        intlMsg.lib_generators_projectGenerator_fallback();
       console.log(chalk.yellow(offlineMessage));
       console.log(chalk.yellow(fallbackMessage));
       console.log();

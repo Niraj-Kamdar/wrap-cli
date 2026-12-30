@@ -6,6 +6,6 @@
     "test": "poetry run python -m sample"
   },
   "devDependencies": {
-    "polywrap": "~0.12.1"
+    "polywrap": "~0.12.2"
   }
 }

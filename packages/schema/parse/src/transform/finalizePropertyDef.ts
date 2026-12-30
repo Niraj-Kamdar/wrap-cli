@@ -13,7 +13,6 @@ import {
 export const finalizePropertyDef = (abi: WrapAbi): AbiTransforms => {
   return {
     enter: {
-      // eslint-disable-next-line @typescript-eslint/naming-convention
       PropertyDefinition: (def: PropertyDefinition): PropertyDefinition => {
         populatePropertyType(def, abi);
         return def;
@@ -168,8 +167,8 @@ function resolveObjectOrEnumKind(
   customType = customType
     ? customType
     : envType?.type === unresolved.type
-    ? envType
-    : undefined;
+      ? envType
+      : undefined;
 
   customType = customType
     ? customType

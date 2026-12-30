@@ -78,7 +78,7 @@ const manifestTypes = [
   "workflow",
   "docs",
 ] as const;
-export type ManifestType = typeof manifestTypes[number];
+export type ManifestType = (typeof manifestTypes)[number];
 
 export interface ManifestSchemaCommandOptions extends BaseCommandOptions {
   raw: boolean;

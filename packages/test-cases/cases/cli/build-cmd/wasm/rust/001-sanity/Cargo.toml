@@ -12,7 +12,7 @@ edition = "2021"
 
 [dependencies]
 polywrap-wasm-rs = { path = "../../../../../../../wasm/rs" }
-serde = { version = "1.0", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 
 [lib]
 crate-type = ["cdylib"]

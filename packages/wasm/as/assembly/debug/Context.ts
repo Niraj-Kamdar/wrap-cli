@@ -4,7 +4,6 @@ export class Context {
   private _description: string;
   private _nodes: Array<Node> = [];
 
-  // eslint-disable-next-line @typescript-eslint/no-inferrable-types
   constructor(description: string = "context description not set") {
     this._description = description;
   }
@@ -17,7 +16,6 @@ export class Context {
     return this._nodes.length;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-inferrable-types
   public push(item: string, type: string = "", info: string = ""): void {
     this._nodes.push({
       item,

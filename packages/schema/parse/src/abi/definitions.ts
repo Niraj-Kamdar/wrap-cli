@@ -346,7 +346,7 @@ export function createImportedEnumDefinition(
 
 // TODO: We don't want this hard coded
 export const capabilityTypes = ["getImplementations"] as const;
-export type CapabilityType = typeof capabilityTypes[number];
+export type CapabilityType = (typeof capabilityTypes)[number];
 export function createCapability(args: {
   type: CapabilityType;
   enabled: boolean;

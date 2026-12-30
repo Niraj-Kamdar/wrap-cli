@@ -1,10 +1,6 @@
 {
   "compilerOptions": {
-    "lib": [
-      "es2015",
-      "es5",
-      "dom"
-    ],
+    "lib": ["es2021", "dom"],
     "esModuleInterop": true,
     "outDir": "build",
     "moduleResolution": "node",
@@ -19,7 +15,8 @@
     "noUnusedLocals": true,
     "module": "commonjs",
     "sourceMap": true,
-    "target": "es5",
+    "skipLibCheck": true,
+    "target": "es2021",
     "resolveJsonModule": true,
     "strictNullChecks": true,
     "experimentalDecorators": true

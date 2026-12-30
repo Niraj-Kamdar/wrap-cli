@@ -5,7 +5,7 @@ import { Commands, runCli } from "@polywrap/cli-js";
 import path from "path";
 import fs from "fs";
 import os from "os";
-import rimraf from "rimraf";
+import { rimrafSync } from "rimraf";
 
 const HELP = `Usage: polywrap codegen|g [options]
 
@@ -160,7 +160,7 @@ describe("e2e tests for codegen command", () => {
   });
 
   it("Should successfully generate types", async () => {
-    rimraf.sync(`${getTestCaseDir(0)}/types`);
+    rimrafSync(`${getTestCaseDir(0)}/types`);
 
     const { exitCode: code, stdout: output, stderr: error } = await Commands.codegen({}, {
       cwd: getTestCaseDir(0),
@@ -173,11 +173,11 @@ describe("e2e tests for codegen command", () => {
       `🔥 Types were generated successfully 🔥`
     );
 
-    rimraf.sync(`${getTestCaseDir(0)}/types`);
+    rimrafSync(`${getTestCaseDir(0)}/types`);
   });
 
   it("Should successfully generate types - Rust", async () => {
-    rimraf.sync(`${getTestCaseDir(1)}/types`);
+    rimrafSync(`${getTestCaseDir(1)}/types`);
 
     const { exitCode: code, stdout: output, stderr: error } = await Commands.codegen({}, {
       cwd: getTestCaseDir(1),
@@ -190,11 +190,11 @@ describe("e2e tests for codegen command", () => {
       `🔥 Types were generated successfully 🔥`
     );
 
-    rimraf.sync(`${getTestCaseDir(1)}/types`);
+    rimrafSync(`${getTestCaseDir(1)}/types`);
   });
 
   it("Should successfully generate types with custom bindgen wrap", async () => {
-    rimraf.sync(`${getTestCaseDir(0)}/types`);
+    rimrafSync(`${getTestCaseDir(0)}/types`);
 
     const { exitCode: code, stdout: output, stderr: error } = await Commands.codegen({
       bindgen: "https://github.com/polywrap/wrap-abi-bindgen/tree/wrap-0.1/implementations/wrap-rust"
@@ -209,6 +209,6 @@ describe("e2e tests for codegen command", () => {
       `🔥 Types were generated successfully 🔥`
     );
 
-    rimraf.sync(`${getTestCaseDir(0)}/types`);
+    rimrafSync(`${getTestCaseDir(0)}/types`);
   });
 });

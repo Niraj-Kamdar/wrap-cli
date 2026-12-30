@@ -10,7 +10,7 @@ export function extendType(extension: any): AbiTransforms {
         ...abi,
         extension,
       }),
-      // eslint-disable-next-line @typescript-eslint/naming-convention
+
       GenericDefinition: (def: GenericDefinition) => ({
         ...def,
         ...extension,

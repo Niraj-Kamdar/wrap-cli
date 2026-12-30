@@ -1,5 +1,7 @@
 import express, { Application } from 'express';
-import 'dotenv/config'
+import { config } from "dotenv";
+
+config();
 
 import  {
   controllers
